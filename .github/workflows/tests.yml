@@ -1,0 +1,33 @@
+name: Tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: python -m pip install -r requirements-dev.lock
+      - run: ruff check custom_components tests scripts
+      - run: python -m pytest -q
+      - run: npm ci
+      - run: npm run check && npm run build
+      - name: Verify committed frontend is current
+        run: git diff --exit-code -- custom_components/ado_smart_branding/frontend/branding.js
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: CROSS_BROWSER=1 CHROMIUM_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())") npm test
+      - run: python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ado-smart-branding
+          path: dist/*.zip

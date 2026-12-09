@@ -1,0 +1,12 @@
+{
+  "name": "ado-smart-branding",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild frontend/index.js --bundle --format=esm --target=es2022 --minify --outfile=custom_components/ado_smart_branding/frontend/branding.js",
+    "test": "playwright test",
+    "check": "node --check frontend/compat.js && node --check frontend/panel.js"
+  },
+  "devDependencies": {"@playwright/test": "1.58.2", "esbuild": "0.25.12"}
+}

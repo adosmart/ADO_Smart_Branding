@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 — 2026-12-09
+
+- Initial independent local branding integration and administrator panel.
+- Sidebar brand name, light/dark logo (16–40 px), browser title and PNG favicon.
+- Display-only names/icons for `home` and legacy `lovelace` overview, preserving generated dashboards.
+- Simplified Chinese, Hong Kong Traditional Chinese and English; per-account browser page appearance preferences.
+- Atomic persisted settings and sanitized images; portable, versioned JSON branding packages.
+- Live authenticated subscription, independent field restoration and full HA branding reset.
+- Committed frontend bundle, security/browser tests, CI and manually dispatched draft release workflow.
+
+Compatibility boundary: frontend 20261125.5 / Core 2026.12.1. See docs/VALIDATION.md for measured coverage and unverified platforms.

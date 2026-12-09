@@ -1,0 +1,171 @@
+import { messages, resolveLanguage } from './i18n.js';
+import { style } from './style.js';
+const defaults = {brand_name:'ADO Smart System', tab_title:'ADO Smart System', overview_name:'', overview_icon:'', logo_size:28};
+const original = {...defaults, brand_name:'', tab_title:''};
+const kinds = ['logo','dark_logo','favicon'];
+const clone = value => JSON.parse(JSON.stringify(value));
+// Text and attributes are always escaped; uploaded images are base64 rasters.
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export class BrandingPanel extends HTMLElement {
+  constructor() {
+    super(); this.attachShadow({mode:'open'}); this.prefs = {language:'auto', theme:'auto'};
+    this.busy = false; this.status = ''; this.media = matchMedia('(prefers-color-scheme: dark)');
+    this.onTheme = () => this.appearance();
+  }
+  set hass(value) {
+    const prev = this._hass; this._hass = value;
+    const userChanged = prev?.user?.id !== value?.user?.id;
+    if (userChanged) {
+      this.prefs = {language:'auto', theme:'auto'};
+      try { this.prefs = {...this.prefs, ...JSON.parse(localStorage.getItem(this.prefKey) || '{}')}; } catch { /* optional storage */ }
+    }
+    if (!this.loaded && !this.loading && value?.user?.is_admin && this.isConnected) this.load();
+    if (userChanged || !prev || prev.language !== value?.language || prev.themes !== value?.themes) {
+      this.appearance(); if (this.loaded && (userChanged || this.prefs.language === 'auto')) this.render();
+    }
+  }
+  get hass() { return this._hass; }
+  set narrow(value) { this._narrow = value; const menu = this.shadowRoot?.querySelector('ha-menu-button'); if (menu) menu.narrow = value; }
+  get narrow() { return this._narrow; }
+  get prefKey() { return `ado-branding-page:${this.hass?.user?.id || 'anonymous'}`; }
+  get t() { return messages[this.prefs.language === 'auto' ? resolveLanguage(this.hass?.language) : this.prefs.language] || messages.en; }
+  connectedCallback() {
+    this.media.addEventListener('change', this.onTheme);
+    this.render(); if (this.hass?.user?.is_admin && !this.loaded) this.load();
+  }
+  disconnectedCallback() { this.media.removeEventListener('change', this.onTheme); }
+  appearance() {
+    const mode = this.prefs.theme;
+    const dark = mode === 'dark' || (mode === 'system' && this.media.matches) || (mode === 'auto' && this.hass?.themes?.darkMode);
+    this.dark = Boolean(dark);
+    const palette = mode === 'auto' ? {} : dark ? {
+      '--primary-background-color':'#111820','--card-background-color':'#1c252f','--secondary-background-color':'#273440',
+      '--primary-text-color':'#edf2f7','--secondary-text-color':'#afbdc9','--divider-color':'#40505f','--primary-color':'#74c7ff','--text-primary-color':'#06283c', '--input-fill-color':'#18212a',
+    } : {
+      '--primary-background-color':'#f6f8fa','--card-background-color':'#fff','--secondary-background-color':'#edf2f7',
+      '--primary-text-color':'#172b3a','--secondary-text-color':'#536779','--divider-color':'#cbd5df','--primary-color':'#0276b1','--text-primary-color':'#fff','--input-fill-color':'#fff',
+    };
+    for (const key of ['--primary-background-color','--card-background-color','--secondary-background-color','--primary-text-color','--secondary-text-color','--divider-color','--primary-color','--text-primary-color','--input-fill-color']) {
+      if (palette[key]) this.style.setProperty(key, palette[key]); else this.style.removeProperty(key);
+    }
+    this.style.colorScheme = dark ? 'dark' : 'light'; this.preview();
+  }
+  async load() {
+    this.loading = true;
+    try {
+      const state = await this.hass.callApi('GET','ado_smart_branding/config');
+      const bundle = await this.hass.callApi('GET','ado_smart_branding/export');
+      this.revision = state.revision; this.saved = clone(bundle); this.draft = bundle; this.loaded = true; this.status = '';
+    } catch { this.status = this.t.error; }
+    finally { this.loading = false; this.render(); }
+  }
+  assetSrc(kind) { const data = this.draft?.assets[kind]; return data ? `data:image/png;base64,${data}` : ''; }
+  dirty() { return JSON.stringify(this.draft) !== JSON.stringify(this.saved); }
+  async operate(action) {
+    if (this.busy) return;
+    this.busy = true; this.render();
+    try { await action(); }
+    catch (error) { this.status = error?.status_code === 409 || error?.status === 409 ? this.t.conflict : this.t.error; }
+    finally { this.busy = false; this.render(); }
+  }
+  async save() {
+    await this.operate(async () => {
+      const state = await this.hass.callApi('POST','ado_smart_branding/config',{revision:this.revision,bundle:this.draft});
+      this.revision = state.revision;
+      // Read canonical, sanitized images back from the saved document.
+      const bundle = await this.hass.callApi('GET','ado_smart_branding/export');
+      this.saved = clone(bundle); this.draft = bundle; this.status = this.t.saved;
+    });
+  }
+  async image(kind, file) {
+    if (!file) return;
+    try {
+      if (file.size > 2*1024*1024 || !['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error();
+      const data = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload=()=>resolve(reader.result.split(',')[1]); reader.onerror=reject; reader.readAsDataURL(file); });
+      // Backend is authoritative; decoding here is only a helpful preview check.
+      const image = new Image(); image.src = `data:${file.type};base64,${data}`; await image.decode();
+      if (image.width > 4096 || image.height > 4096 || image.width*image.height > 8_000_000) throw Error();
+      this.draft.assets[kind] = data; this.status = ''; this.render();
+    } catch { this.status = this.t.invalid; this.render(); }
+  }
+  async importFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > 9*1024*1024) throw Error();
+      const bundle = JSON.parse(await file.text());
+      if (bundle.format !== 'ado-smart-branding' || bundle.version !== 1 || !bundle.settings || !bundle.assets ||
+          Object.keys(bundle).sort().join() !== ['assets','format','settings','version'].join() ||
+          Object.keys(bundle.settings).sort().join() !== Object.keys(defaults).sort().join() ||
+          Object.keys(bundle.assets).some(k => !kinds.includes(k))) throw Error();
+      for (const [key,value] of Object.entries(bundle.settings)) {
+        if (key === 'logo_size' ? !Number.isInteger(value) || value < 16 || value > 40 : typeof value !== 'string' || value.length > 80 || /[\x00-\x1f]/.test(value)) throw Error();
+      }
+      if (bundle.settings.overview_icon && !/^mdi:[a-z0-9-]{1,64}$/.test(bundle.settings.overview_icon)) throw Error();
+      for (const data of Object.values(bundle.assets)) {
+        if (typeof data !== 'string' || data.length > 2796212 || !/^[a-zA-Z0-9+/]*={0,2}$/.test(data)) throw Error();
+        const img = new Image(); img.src=`data:image/png;base64,${data}`; await img.decode();
+        if (img.width > 4096 || img.height > 4096 || img.width*img.height > 8_000_000) throw Error();
+      }
+      this.draft = bundle; this.status = this.t.importHint;
+    } catch { this.status = this.t.invalid; }
+    this.render();
+  }
+  async exportFile() {
+    await this.operate(async () => {
+      const bundle = await this.hass.callApi('GET','ado_smart_branding/export');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
+      const a = document.createElement('a'); a.href=url; a.download='ado-smart-branding.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+  }
+  preview() {
+    const root = this.shadowRoot, s = this.draft?.settings;
+    if (!s || !root.querySelector('.mock')) return;
+    const put = (id,value) => { root.getElementById(id).textContent = value; };
+    put('preview-brand',s.brand_name || 'Home Assistant'); put('preview-tab',s.tab_title || 'Home Assistant'); put('preview-overview',s.overview_name || this.t.overview);
+    const img = root.getElementById('preview-logo');
+    img.src = (this.dark && this.assetSrc('dark_logo')) || this.assetSrc('logo'); img.hidden = !img.getAttribute('src');
+    img.style.width = `${s.logo_size}px`; img.style.height = `${s.logo_size}px`;
+    const icon = root.getElementById('preview-favicon'); icon.src = this.assetSrc('favicon'); icon.hidden = !icon.getAttribute('src');
+    root.getElementById('preview-icon').icon = s.overview_icon || 'mdi:home';
+    put('dirty',this.dirty() ? this.t.dirty : this.t.unchanged);
+  }
+  render() {
+    const t = this.t, s = this.draft?.settings;
+    this.lang = this.prefs.language === 'auto' ? resolveLanguage(this.hass?.language) : this.prefs.language;
+    if (!this.hass?.user?.is_admin) { this.shadowRoot.innerHTML=`<style>${style}</style><main>${esc(t.admin)}</main>`; return; }
+    if (!s) { this.shadowRoot.innerHTML=`<style>${style}</style><main role="status">${esc(this.status || t.loading)}</main>`; return; }
+    const select = (key, values) => `<label>${esc(t[key])}<select id="${key}">${values.map(([v,label])=>`<option value="${v}" ${this.prefs[key]===v?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
+    const fields = Object.keys(defaults).map(key => `<div class="field"><label for="${key}">${esc(t[key])}</label><div class="row"><input id="${key}" data-field="${key}" ${key==='logo_size'?'type="number" min="16" max="40" step="1"':'type="text" maxlength="80"'} value="${esc(s[key])}"><button data-reset="${key}" title="${esc(t.fieldReset)}">${esc(t.fieldReset)}</button></div></div>`).join('');
+    this.shadowRoot.innerHTML = `<style>${style}</style>
+      <header><ha-menu-button></ha-menu-button><h1>${esc(t.title)}</h1></header><main><p>${esc(t.subtitle)}</p>
+      <div class="preferences">${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}${select('theme',[['auto',t.auto],['light',t.light],['dark',t.dark],['system',t.system]])}</div>
+      <div class="columns"><div><section class="card"><h2>${esc(t.identity)}</h2>${fields}</section>
+      <section class="card"><h2>${esc(t.images)}</h2><p>${esc(t.hint)}</p>${kinds.map(kind=>`<div class="asset"><label for="file-${kind}">${esc(t[kind])} — ${esc(t.upload)}</label>${this.assetSrc(kind)?`<img class="image-preview" src="${esc(this.assetSrc(kind))}" alt="${esc(t[kind])}">`:''}<input id="file-${kind}" data-image="${kind}" type="file" accept="image/png,image/jpeg,image/webp" hidden><button data-upload="${kind}">${esc(t.upload)}</button><button data-delete="${kind}">${esc(t.remove)} / ${esc(t.fieldReset)}</button></div>`).join('')}</section></div>
+      <aside><section class="card sticky"><h2>${esc(t.preview)}</h2><div class="mock"><div class="tab"><img id="preview-favicon" alt=""><span id="preview-tab"></span></div><div class="brand"><img id="preview-logo" alt=""><span id="preview-brand"></span></div><div class="overview"><ha-icon id="preview-icon"></ha-icon><span id="preview-overview"></span></div></div><p>${esc(t.notice)}</p><div id="dirty" class="muted"></div>
+      <div class="actions"><button id="save" class="primary">${esc(t.save)}</button><button id="cancel">${esc(t.cancel)}</button></div>
+      <div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="defaults">${esc(t.defaults)}</button></div>
+      <div class="actions"><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div><input id="package" type="file" accept="application/json,.json" hidden><div role="status" class="status">${esc(this.status)}</div></section></aside></div></main>`;
+    const root = this.shadowRoot;
+    root.querySelector('ha-menu-button').hass = this.hass;
+    root.querySelector('ha-menu-button').narrow = this.narrow;
+    for (const input of root.querySelectorAll('[data-field]')) input.oninput = () => { this.draft.settings[input.dataset.field] = input.type === 'number' ? Number(input.value) : input.value; this.preview(); };
+    for (const button of root.querySelectorAll('[data-reset]')) button.onclick = () => { this.draft.settings[button.dataset.reset] = original[button.dataset.reset]; this.render(); };
+    for (const button of root.querySelectorAll('[data-upload]')) button.onclick = () => root.getElementById(`file-${button.dataset.upload}`).click();
+    for (const input of root.querySelectorAll('[data-image]')) input.onchange = () => this.image(input.dataset.image,input.files[0]);
+    for (const button of root.querySelectorAll('[data-delete]')) button.onclick = () => { delete this.draft.assets[button.dataset.delete]; this.render(); };
+    for (const key of ['language','theme']) root.getElementById(key).onchange = event => {
+      this.prefs[key] = event.target.value;
+      try { localStorage.setItem(this.prefKey,JSON.stringify(this.prefs)); } catch { /* optional storage */ }
+      this.render(); this.appearance();
+    };
+    root.getElementById('save').onclick = () => this.save();
+    root.getElementById('cancel').onclick = () => this.operate(()=>this.load());
+    root.getElementById('reset').onclick = () => { if (confirm(t.resetConfirm)) { this.draft = {format:'ado-smart-branding',version:1,settings:{...original},assets:{}}; this.status=''; this.save(); } };
+    root.getElementById('defaults').onclick = () => { this.draft.settings={...defaults}; this.draft.assets={}; this.render(); };
+    root.getElementById('import').onclick = () => root.getElementById('package').click();
+    root.getElementById('package').onchange = event => this.importFile(event.target.files[0]);
+    root.getElementById('export').onclick = () => this.exportFile();
+    if (this.busy) for (const control of root.querySelectorAll('button,input,select')) control.disabled = true;
+    this.appearance(); this.preview();
+  }
+}
