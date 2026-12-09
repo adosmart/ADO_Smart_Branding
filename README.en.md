@@ -4,18 +4,18 @@
 
 A local Home Assistant integration for managing and deploying visual branding across installations. Default brand: **ADO Smart System**. Domain: `ado_smart_branding`. The frontend bundle is included; end users do not compile anything.
 
-Version **1.0.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
+Version **1.0.1**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
 
 ## Features
 
 - The sidebar displays the theme-aware ADO mark by default, or a single uploaded image. A custom name takes precedence over the logo.
 - The browser tab uses a light or dark ADO favicon by default, with optional upload and an independent custom title.
-- Administrator-only manager with draft preview, save, cancel, individual original-value restoration, full HA restoration and ADO defaults.
+- Administrator-only manager with draft preview, save, cancel, individual original-value restoration, full HA restoration.
 - Local image upload, replacement, deletion and preview; versioned JSON packages containing settings and images.
 - English, Simplified Chinese and Hong Kong Traditional Chinese, following the HA user language by default. The manager offers Light, Dark and System modes using Home Assistant colors.
 - Page language and appearance are stored per administrator account in the current browser; they never change HA user preferences.
 
-Choose the stock, transparent ADO or uploaded logo independently for the loading and sign-in screens. The loading footer is hidden by default for new installations and the ADO preset. Existing selections are preserved. It can also show the original attribution or custom text, and the sign-in welcome message can be edited. Refresh the page after saving. The Companion app displays this branding inside the Home Assistant webview. Its native launch, standby and pull-to-refresh UI are controlled by the app. Mobile web layout and reload are tested in browser automation. Physical iOS and Android devices have not been tested.
+Choose the stock, transparent ADO or uploaded logo independently for the loading and sign-in screens. The loading footer is hidden by default with ADO branding. Existing custom text is preserved. Full Home Assistant restoration brings back its original footer. The sign-in welcome message can be edited. Refresh the page after saving. The Companion app displays this branding inside the Home Assistant webview. Its native launch, standby and pull-to-refresh UI are controlled by the app. Mobile web layout and reload are tested in browser automation. Physical iOS and Android devices have not been tested.
 
 ## Installation
 
@@ -38,7 +38,7 @@ HA OS, Container and Green use the same custom integration layout. This integrat
 
 Edit the draft and inspect the preview, then **Save settings**. An authenticated subscription updates online sessions automatically without restarting HA. **Cancel changes** reloads the latest server configuration. Concurrent edits are checked with revisions; stale saves are rejected.
 
-Blank text or the individual restore button returns that field to HA's original display after saving. Removing an image restores its original resource; a missing dark logo falls back to the light logo. **Restore Home Assistant** asks for confirmation and immediately saves a full reset. **Use ADO defaults** changes the draft and requires saving.
+Blank text or the individual restore button returns that field to HA's original display after saving. Removing an image restores its original resource; a missing dark logo falls back to the light logo. **Restore Home Assistant** asks for confirmation and immediately saves a full reset.
 
 Images must be static PNG, JPEG or WebP, at most 2 MiB each, 4096 pixels per side and 8 million pixels total. The server fully decodes and re-encodes PNG, removing metadata. SVG, ICO, animation and malformed images are rejected. Convert ICO to PNG before uploading.
 
@@ -76,4 +76,4 @@ Browser tests use `/usr/bin/chromium`, overridden by `CHROMIUM_PATH`. `frontend/
 
 CI runs Python and Chromium tests, verifies the committed bundle and builds the ZIP. Confirm the target repository and permissions before pushing or releasing. Manually dispatch **Prepare draft release** with a tag matching manifest.json; it creates a draft only. A responsible reviewer publishes it. Configure approvers on the GitHub `release` environment if desired. HACS installs the custom_components directory from source without a frontend build.
 
-Local archive: `dist/ado-smart-branding-1.0.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.
+Local archive: `dist/ado-smart-branding-1.0.1.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.

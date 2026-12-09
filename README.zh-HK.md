@@ -4,18 +4,18 @@
 
 面向智能家居項目交付的 Home Assistant 本地品牌管理整合。預設品牌 **ADO Smart System**，Domain：`ado_smart_branding`。隨附已建置的前端，安裝時無須 Node.js 或自行編譯。
 
-目前版本 **1.0.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
+目前版本 **1.0.1**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
 
 ## 功能
 
 - 側邊欄預設顯示隨主題切換的 ADO 標誌，可上載一張圖片更換。填寫品牌名稱時顯示文字。
 - 瀏覽器分頁預設使用深淺自適應 ADO 圖示，可上載更換，亦可獨立自訂標題。
-- 管理員專用圖形介面：即時草稿預覽、儲存、取消、逐項還原、還原 HA 原有品牌及 ADO 預設品牌。
+- 管理員專用圖形介面：即時草稿預覽、儲存、取消、逐項還原、還原 HA 原有品牌。
 - 本地圖片上載、更換、預覽及刪除；支援包含圖片的版本化 JSON 品牌設定套件匯入／匯出，無須編輯 YAML 或使用 www 目錄。
 - 香港繁體中文、簡體中文、英文；預設跟隨 HA 使用者語言。管理頁面提供淺色、深色及跟隨系統三種外觀，沿用 Home Assistant 配色。
 - 頁面語言及主題只儲存在目前瀏覽器、目前管理員帳戶下，不更改 HA 使用者設定。
 
-載入頁及登入頁可分別選用 HA 原有樣式、透明 ADO 標誌或自訂圖片。載入頁底部預設隱藏，亦可顯示原有署名或自訂文字。升級保留現有選項，登入頁歡迎語亦可編輯。儲存後重新整理網頁查看效果。Companion 內嵌的 HA 網頁使用相同品牌設定。原生啟動畫面、等候畫面及下拉重新整理指示器由程式本身控制。流動網頁版面及重新載入已透過瀏覽器測試，尚未驗證 iOS／Android 真機。
+載入頁及登入頁可分別選用 HA 原有樣式、透明 ADO 標誌或自訂圖片。ADO 品牌的載入頁底部預設隱藏，可顯示自訂文字。舊版的原有樣式會切換至隱藏。還原 Home Assistant 原有品牌時會恢復原有署名。登入頁歡迎語亦可編輯。儲存後重新整理網頁查看效果。Companion 內嵌的 HA 網頁使用相同品牌設定。原生啟動畫面、等候畫面及下拉重新整理指示器由程式本身控制。流動網頁版面及重新載入已透過瀏覽器測試，尚未驗證 iOS／Android 真機。
 
 ## 安裝
 
@@ -38,7 +38,7 @@ HA OS、Container、Green 使用相同 custom integration 目錄結構，使用 
 
 在管理頁面編輯，查看即時預覽，再按 **儲存設定**。透過認證訂閱自動更新所有在線網頁，無須重新啟動 HA。**取消修改**重新載入伺服器最新設定。版本檢查會拒絕過期草稿，避免多位管理員互相覆寫。
 
-文字留空或按單項 **還原原有設定**，儲存後恢復 HA 原有顯示。刪除圖片會還原原有資源；沒有深色 Logo 時使用淺色 Logo。**還原 Home Assistant 原有品牌**經確認後即時儲存完整還原結果；**使用 ADO 預設品牌**先修改草稿，儲存後生效。
+文字留空或按單項 **還原原有設定**，儲存後恢復 HA 原有顯示。刪除圖片會還原原有資源；沒有深色 Logo 時使用淺色 Logo。**還原 Home Assistant 原有品牌**經確認後即時儲存完整還原結果。
 
 圖片支援靜態 PNG、JPEG、WebP，每張最多 2 MiB、每邊最多 4096 像素、總共最多 800 萬像素。伺服器完整解碼及重新編碼 PNG，移除中繼資料。拒絕 SVG、ICO、動畫及損壞圖片；ICO 請先轉成 PNG。
 
@@ -76,4 +76,4 @@ python scripts/package.py
 
 GitHub Actions 執行 Python、Chromium 測試，檢查建置產物一致性並建立 ZIP。推送及正式發佈前先確認目標儲存庫和權限，再手動執行 **Prepare draft release**，標籤必須符合 manifest 版本；流程只建立草稿 Release，由負責人審核後發佈。建議為 GitHub `release` environment 設定審核人。HACS 從 custom_components 目錄安裝，客戶無須建置前端。
 
-本地安裝包：`dist/ado-smart-branding-1.0.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。
+本地安裝包：`dist/ado-smart-branding-1.0.1.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。

@@ -4,18 +4,18 @@
 
 ADO Smart Branding 是面向智能家居项目交付的 Home Assistant 品牌管理集成。管理员可统一配置侧边栏、浏览器标签页、加载页及登录页，并在不同项目之间迁移品牌配置。默认品牌为 **ADO Smart System**。
 
-当前版本 **1.0.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
+当前版本 **1.0.1**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
 
 ## 功能
 
 - 侧边栏默认显示随主题切换的 ADO 标志，可上传一张图片替换。填写品牌名称时显示文字。
 - 浏览器标签页默认使用深浅自适应 ADO 图标，可上传替换，标题可单独自定义。
-- 管理员专属图形化页面：实时草稿预览、保存、取消、逐项恢复、恢复原始 HA 品牌及 ADO 默认品牌。
+- 管理员专属图形化页面：实时草稿预览、保存、取消、逐项恢复、恢复原始 HA 品牌。
 - 本地图片上传、更换、预览和删除；版本化 JSON 品牌包导入／导出，包含图片，无需 YAML 和 www 目录。
 - 简体中文、香港繁体中文、英文；默认跟随 HA 用户语言。管理页面提供浅色、深色和跟随系统三种外观，使用 Home Assistant 的配色。
 - 页面语言／主题仅保存在当前浏览器、当前管理员账号下，不更改任何 HA 用户设置。
 
-加载页和登录页可单独选择 HA 原样、透明 ADO 标志或上传图片。加载页底部默认隐藏，也可显示原始署名或自定义文字。升级保留现有选择。登录页欢迎语可编辑。保存后刷新网页可查看效果。Companion 内嵌 HA 网页使用同一套品牌配置。App 自己绘制的启动、刷新等待画面及桌面图标由 iOS／Android 客户端控制。移动网页兼容性已用浏览器测试，Companion 真机仍待验证。
+加载页和登录页可单独选择 HA 原样、透明 ADO 标志或上传图片。ADO 品牌下，加载页底部默认隐藏，可改为自定义文字。旧版保存的「Home Assistant 原样」会自动切换为「隐藏」。恢复 Home Assistant 原始品牌会还原原始署名。登录页欢迎语可编辑。保存后刷新网页可查看效果。Companion 内嵌 HA 网页使用同一套品牌配置。App 自己绘制的启动、刷新等待画面及桌面图标由 iOS／Android 客户端控制。移动网页兼容性已用浏览器测试，Companion 真机仍待验证。
 
 ## 安装
 
@@ -38,7 +38,7 @@ HA OS、Container、Green 使用相同的 custom integration 布局；Python 和
 
 在管理页修改，每张设置卡片即时预览，点击 **保存设置** 后向所有在线用户自动推送。未保存内容只存在页面内。**取消修改**重新加载服务器最新配置。两个管理员同时编辑时，较旧 revision 会被拒绝，避免无声覆盖。
 
-品牌名称留空时使用 ADO 或已上传的标志。删除自定义图片后回到该位置的默认图标。**恢复 Home Assistant 原始品牌**经确认后立即保存完整恢复结果；**使用 ADO 默认品牌**先修改草稿，保存后生效。
+品牌名称留空时使用 ADO 或已上传的标志。删除自定义图片后回到该位置的默认图标。**恢复 Home Assistant 原始品牌**经确认后立即保存完整恢复结果。
 
 图片支持静态 PNG、JPEG、WebP；每张不超过 2 MiB、每边不超过 4096、总像素不超过 800 万。服务器完整解码并重新编码 PNG，移除元数据。拒绝 SVG、ICO、动画及损坏图片。可将 ICO 转为 PNG 后上传。
 
@@ -76,4 +76,4 @@ python scripts/package.py
 
 GitHub Actions 运行 Python 与 Chromium 测试、校验构建产物一致性并生成安装 ZIP。正式发布前先确认目标仓库和权限，再手动运行 **Prepare draft release**（标签须匹配 manifest 版本）；流程只创建草稿 Release，审核后由负责人发布。建议为 GitHub `release` environment 配置审核人。HACS 从仓库的 custom_components 目录安装；无需在客户环境构建。
 
-本地安装包位于 `dist/ado-smart-branding-1.0.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
+本地安装包位于 `dist/ado-smart-branding-1.0.1.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。

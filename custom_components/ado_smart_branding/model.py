@@ -56,6 +56,8 @@ def clean_settings(raw: object) -> dict:
         if raw[key] not in options:
             raise InvalidBranding(f"Invalid {key}")
         result[key] = raw[key]
+    if result["surface_branding"] == "ado" and result["loading_footer_mode"] == "original":
+        result["loading_footer_mode"] = "hidden"
     size = raw["logo_size"]
     if type(size) is not int or not 16 <= size <= 40:
         raise InvalidBranding("Logo size must be 16–40 px")

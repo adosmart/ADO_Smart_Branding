@@ -158,6 +158,8 @@ export class BrandingPanel extends HTMLElement {
         (mode === 'ado' ? '/ado_smart_branding/brand/' + (this.dark ? 'dark_' : '') + 'logo.png'
           : page === 'loading' ? '/static/images/home-assistant-logo-loading.svg' : '/static/icons/favicon-192x192.png');
     }
+    if (!stock && s.loading_footer_mode === 'original') s.loading_footer_mode = 'hidden';
+    root.getElementById('loading_footer_mode').value = s.loading_footer_mode;
     const footer = root.getElementById('preview-loading-footer');
     footer.hidden = s.loading_footer_mode === 'hidden';
     footer.textContent = (s.loading_footer_mode === 'custom' && s.loading_footer_text) || 'Open Home Foundation';
@@ -185,10 +187,10 @@ export class BrandingPanel extends HTMLElement {
       <main><div class="surfaces">
       ${section('sidebar','mdi:page-layout-sidebar-left',field('brand_name')+asset('logo'),'<div class="brand"><img id="preview-logo" alt="ADO"><span id="preview-brand"></span></div>')}
       ${section('browser','mdi:tab',field('tab_title')+asset('favicon'),'<div class="tab"><img id="preview-favicon" alt=""><span id="preview-tab"></span></div>')}
-      ${section('loadingPage','mdi:progress-clock',mode('loading_logo_mode',['ado','original','upload'])+asset('loading_logo')+mode('loading_footer_mode',['original','hidden','custom'])+field('loading_footer_text'),'<div class="scene loading-scene"><img id="preview-loading-logo" alt=""><small id="preview-loading-footer"></small></div>')}
+      ${section('loadingPage','mdi:progress-clock',mode('loading_logo_mode',['ado','original','upload'])+asset('loading_logo')+mode('loading_footer_mode',s.surface_branding === 'original' ? ['original','hidden','custom'] : ['hidden','custom'])+field('loading_footer_text'),'<div class="scene loading-scene"><img id="preview-loading-logo" alt=""><small id="preview-loading-footer"></small></div>')}
       ${section('loginPage','mdi:login',mode('login_logo_mode',['ado','original','upload'])+asset('login_logo')+field('login_welcome'),'<div class="scene"><img id="preview-login-logo" alt=""><strong id="preview-login-welcome"></strong></div>')}
       </div><footer>
-      <details><summary>${esc(t.more)}</summary><div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="defaults">${esc(t.defaults)}</button><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div></details>
+      <details><summary>${esc(t.more)}</summary><div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div></details>
       <div class="savebar"><span id="dirty" class="muted"></span><button id="cancel">${esc(t.cancel)}</button><button id="save" class="primary">${esc(t.save)}</button></div>
       <input id="package" type="file" accept="application/json,.json" hidden><div role="status" class="status">${esc(this.status)}</div></footer></main>`;
     const root = this.shadowRoot;
@@ -210,7 +212,6 @@ export class BrandingPanel extends HTMLElement {
     root.getElementById('save').onclick = () => this.save();
     root.getElementById('cancel').onclick = () => this.operate(()=>this.load());
     root.getElementById('reset').onclick = () => { if (confirm(t.resetConfirm)) { this.draft = {format:'ado-smart-branding',version:1,settings:{...original},assets:{}}; this.status=''; this.save(); } };
-    root.getElementById('defaults').onclick = () => { this.draft.settings={...defaults}; this.draft.assets={}; this.render(); };
     root.getElementById('import').onclick = () => root.getElementById('package').click();
     root.getElementById('package').onchange = event => this.importFile(event.target.files[0]);
     root.getElementById('export').onclick = () => this.exportFile();

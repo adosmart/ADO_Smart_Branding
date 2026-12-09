@@ -63,3 +63,17 @@ def test_footer_defaults_hidden_and_custom_text_is_escaped_before_script():
     settings = {**DEFAULTS, "loading_footer_mode": "custom", "loading_footer_text": "<ADO>"}
     rendered = decorate(html, "loading", {"settings": settings, "assets": {}})
     assert "<span>&lt;ADO&gt;</span>" in rendered and "<script" not in rendered
+
+
+def test_branded_upgrade_hides_old_original_footer_but_keeps_custom_and_stock():
+    old = {**ORIGINAL, "surface_branding": "ado", "loading_logo_mode": "ado"}
+    migrated = clean_settings(old)
+    assert migrated["loading_footer_mode"] == "hidden"
+    body = '<head></head><div id="ha-launch-screen"><div class="ohf-logo"></div></div>'
+    assert "visibility:hidden!important" in decorate(
+        body, "loading", {"settings": migrated, "assets": {}}
+    )
+    assert clean_settings(ORIGINAL)["loading_footer_mode"] == "original"
+    custom = clean_settings({**old, "loading_footer_mode": "custom", "loading_footer_text": "ADO"})
+    assert custom["loading_footer_mode"] == "custom"
+    assert custom["loading_footer_text"] == "ADO"

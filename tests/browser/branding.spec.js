@@ -64,6 +64,7 @@ test('language, theme, mobile layout and account scoped preferences',async ({pag
   await page.locator('#language').selectOption('zh-HK');
   await expect(page.locator('h1')).toHaveText('品牌管理');
   await expect(page.locator('#save')).toHaveText('儲存設定');
+  await expect(page.locator('#defaults')).toHaveCount(0);
   await expect(page.locator('#theme option')).toHaveCount(3);
   await page.locator('#theme').selectOption('dark');
   await expect(page.locator('ado-test-panel')).toHaveCSS('background-color','rgb(17, 17, 17)');
