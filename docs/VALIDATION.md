@@ -10,6 +10,10 @@ Date: 2026-12-09 (Hong Kong). All user/device data in this report and screenshot
 - **4 Chromium component/browser tests passed**: actual shadow DOM text/image/icon updates, safe text rendering, title changes on route updates, original favicon restoration, preserving panel metadata, preview/save/cancel/individual reset, Hong Kong language, account-scoped preferences, dark mode, 390 px responsive layout and absent-shell fallback. These tests use a small HA shell fixture; they are not substitutes for the live checks below.
 - Python lint and JavaScript syntax checks passed. Production npm audit found zero dependencies/vulnerabilities (frontend has no runtime npm dependencies).
 
+## GitHub CI evidence
+
+[Run 48254391972](https://github.com/adosmart/ADO_Smart_Branding/actions/runs/48254391972) passed on Ubuntu 24.04: Python tests/lint, frontend syntax/build and committed-bundle comparison, browser fixture tests with **Chromium, Firefox and WebKit**, and package/artifact creation. The initial ubuntu-latest browser-install step failed; the supported Ubuntu baseline resolved it. This establishes engine coverage of the fixture suite, not Safari devices or live HA sessions in all engines.
+
 ## Actual running HA checks
 
 Performed against a disposable HA instance, using real HTTP, authentication, WebSocket, config entries, HA Store and production frontend bundle:
@@ -50,7 +54,7 @@ The blue square is a synthetic test logo, not a company logo design. Welcome tex
 | Platform / operation | Status |
 | --- | --- |
 | Chrome / Edge branded vendor binaries | Chromium engine tested; vendor binaries not separately tested |
-| Firefox and WebKit | Local Playwright downloads blocked with HTTP 403 `Domain forbidden` for `cdn.playwright.dev` / `playwright.download.prss.microsoft.com`; optional domain additions saved to environment draft. CI is configured to run all three engines. Check its actual result separately. |
+| Firefox and WebKit | Fixture suite passed in GitHub CI for both engines (run linked above). Local downloads remain blocked with HTTP 403 `Domain forbidden`; optional domain additions saved to environment draft. Actual HA sessions in these engines are not tested. |
 | Safari on macOS / iOS | Not tested; WebKit automation alone would not certify actual Safari devices |
 | iOS / Android Companion embedded webviews | Intended same authenticated web frontend; no device testing performed |
 | HA OS, Green, Container packaging, ARM64 | Architecture-neutral integration layout, but no corresponding hardware/container installation tested |
