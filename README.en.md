@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · [繁體中文（香港）](README.zh-HK.md)
 
-A small local Home Assistant custom integration for company branding. Default brand: **ADO Smart System**. Domain: `ado_smart_branding`. The frontend bundle is included; end users do not compile anything.
+A local Home Assistant integration for managing and deploying visual branding across installations. Default brand: **ADO Smart System**. Domain: `ado_smart_branding`. The frontend bundle is included; end users do not compile anything.
 
-Version **0.3.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
+Version **1.0.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
 
 ## Features
 
@@ -12,10 +12,10 @@ Version **0.3.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 20
 - The browser tab uses a light or dark ADO favicon by default, with optional upload and an independent custom title.
 - Administrator-only manager with draft preview, save, cancel, individual original-value restoration, full HA restoration and ADO defaults.
 - Local image upload, replacement, deletion and preview; versioned JSON packages containing settings and images.
-- English, Simplified Chinese and Hong Kong Traditional Chinese, following the HA user language by default. Page appearance follows HA or can use light, dark or system mode.
+- English, Simplified Chinese and Hong Kong Traditional Chinese, following the HA user language by default. The manager offers Light, Dark and System modes using Home Assistant colors.
 - Page language and appearance are stored per administrator account in the current browser; they never change HA user preferences.
 
-Choose the stock, transparent ADO or uploaded logo independently for the loading and sign-in screens. The loading footer can be kept, hidden or customized, and the sign-in welcome message can be edited. Refresh the page after saving. The same mechanism is intended for Companion embedded webviews, but **iOS/Android devices have not been tested**. Native app names and launcher icons cannot be changed. The sidebar brand is naturally hidden when the mobile sidebar is closed.
+Choose the stock, transparent ADO or uploaded logo independently for the loading and sign-in screens. The loading footer is hidden by default for new installations and the ADO preset. Existing selections are preserved. It can also show the original attribution or custom text, and the sign-in welcome message can be edited. Refresh the page after saving. The Companion app displays this branding inside the Home Assistant webview. Its native launch, standby and pull-to-refresh UI are controlled by the app. Mobile web layout and reload are tested in browser automation. Physical iOS and Android devices have not been tested.
 
 ## Installation
 
@@ -76,4 +76,4 @@ Browser tests use `/usr/bin/chromium`, overridden by `CHROMIUM_PATH`. `frontend/
 
 CI runs Python and Chromium tests, verifies the committed bundle and builds the ZIP. Confirm the target repository and permissions before pushing or releasing. Manually dispatch **Prepare draft release** with a tag matching manifest.json; it creates a draft only. A responsible reviewer publishes it. Configure approvers on the GitHub `release` environment if desired. HACS installs the custom_components directory from source without a frontend build.
 
-Local archive: `dist/ado-smart-branding-0.3.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.
+Local archive: `dist/ado-smart-branding-1.0.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.

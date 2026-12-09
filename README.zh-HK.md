@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-輕量、本地運作的 Home Assistant 企業品牌整合。預設品牌 **ADO Smart System**，Domain：`ado_smart_branding`。隨附已建置的前端，安裝時無須 Node.js 或自行編譯。
+面向智能家居項目交付的 Home Assistant 本地品牌管理整合。預設品牌 **ADO Smart System**，Domain：`ado_smart_branding`。隨附已建置的前端，安裝時無須 Node.js 或自行編譯。
 
-目前版本 **0.3.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
+目前版本 **1.0.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
 
 ## 功能
 
@@ -12,10 +12,10 @@
 - 瀏覽器分頁預設使用深淺自適應 ADO 圖示，可上載更換，亦可獨立自訂標題。
 - 管理員專用圖形介面：即時草稿預覽、儲存、取消、逐項還原、還原 HA 原有品牌及 ADO 預設品牌。
 - 本地圖片上載、更換、預覽及刪除；支援包含圖片的版本化 JSON 品牌設定套件匯入／匯出，無須編輯 YAML 或使用 www 目錄。
-- 香港繁體中文、簡體中文、英文；預設跟隨 HA 使用者語言。頁面主題可跟隨 HA、淺色、深色或系統。
+- 香港繁體中文、簡體中文、英文；預設跟隨 HA 使用者語言。管理頁面提供淺色、深色及跟隨系統三種外觀，沿用 Home Assistant 配色。
 - 頁面語言及主題只儲存在目前瀏覽器、目前管理員帳戶下，不更改 HA 使用者設定。
 
-載入頁及登入頁可分別選用 HA 原有樣式、透明 ADO 標誌或自訂圖片。載入頁底部可保留、隱藏或自訂，登入頁歡迎語亦可編輯。儲存後重新整理網頁查看效果。Companion 內部網頁使用相同機制，但 **iOS/Android 真機尚未驗證**；不能修改原生應用程式名稱及手機主畫面圖示。流動版側邊欄關閉時不顯示品牌，沿用 HA 原有版面。
+載入頁及登入頁可分別選用 HA 原有樣式、透明 ADO 標誌或自訂圖片。載入頁底部預設隱藏，亦可顯示原有署名或自訂文字。升級保留現有選項，登入頁歡迎語亦可編輯。儲存後重新整理網頁查看效果。Companion 內嵌的 HA 網頁使用相同品牌設定。原生啟動畫面、等候畫面及下拉重新整理指示器由程式本身控制。流動網頁版面及重新載入已透過瀏覽器測試，尚未驗證 iOS／Android 真機。
 
 ## 安裝
 
@@ -76,4 +76,4 @@ python scripts/package.py
 
 GitHub Actions 執行 Python、Chromium 測試，檢查建置產物一致性並建立 ZIP。推送及正式發佈前先確認目標儲存庫和權限，再手動執行 **Prepare draft release**，標籤必須符合 manifest 版本；流程只建立草稿 Release，由負責人審核後發佈。建議為 GitHub `release` environment 設定審核人。HACS 從 custom_components 目錄安裝，客戶無須建置前端。
 
-本地安裝包：`dist/ado-smart-branding-0.3.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。
+本地安裝包：`dist/ado-smart-branding-1.0.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。

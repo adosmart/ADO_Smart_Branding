@@ -1,13 +1,6 @@
 /* Scoped to the stock loading and sign-in HTML. Does not handle form fields. */
 (() => {
   const config = JSON.parse(document.currentScript.dataset.ado);
-  const loading = config.page === 'loading';
-  if (loading) {
-    const footer = document.querySelector('#ha-launch-screen .ohf-logo');
-    if (footer && config.mode === 'hidden') footer.style.visibility = 'hidden';
-    if (footer && config.mode === 'custom' && config.text) footer.textContent = config.text;
-    return;
-  }
   const authorize = document.querySelector('ha-authorize');
   if (!authorize || !config.text) return;
   // Only the initial username/password heading. MFA and recovery are owned by HA.

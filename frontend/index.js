@@ -20,7 +20,12 @@ if (!window.__adoBranding) {
     } catch { /* Not loaded yet or reconnecting: retry without affecting HA. */ }
     finally { pending = false; }
   }
-  connect();
+  function refresh() { connect(); adapter.apply(); }
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
   // Bounded shell scan also handles sidebar recreation, routes and theme changes.
-  setInterval(() => { connect(); adapter.apply(); }, 1500);
+  setInterval(refresh, 1500);
 }

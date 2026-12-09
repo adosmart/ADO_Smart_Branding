@@ -68,3 +68,9 @@ No report of "all platforms supported and tested" is implied. See repository CI 
 ## 0.2.0 validation
 
 Verified in Chromium on a disposable HA 2026.12.1 instance: ADO's sidebar label fits with its logo, the editor groups controls and previews by location, the real login page shows a transparent logo and a custom welcome message, standard sign-in succeeds, the real startup screen hides its footer, and HA's Marketplace image endpoint returns the bundled ADO PNG. The transient loading screen was held open by blocking the app's JavaScript in the screenshot session. Marketplace listing as seen by a remote client before installation was not verified.
+
+## 1.0.0 mobile web and Companion boundary
+
+On the disposable HA 2026.12.1 instance, Chromium with a 390 × 844 touch viewport verified sign-in, the four settings cards, three appearance choices, persistence after page reload, and applying a custom sidebar name. JavaScript-disabled dark and light sessions verified that refreshing the document loads the corresponding ADO logo and keeps the default hidden footer on the initial render. Physical Companion devices were not tested.
+
+The [iOS Companion frontend](https://github.com/home-assistant/iOS/blob/fc2ccde/Sources/App/Frontend/WebView/HomeAssistantView/HomeAssistantView.swift) draws its pull-to-refresh indicator and standby overlay separately from the webview. The [Android launch activity](https://github.com/home-assistant/android/blob/4167a61/app/src/main/kotlin/io/homeassistant/companion/android/launch/LaunchActivity.kt) uses the native Android splash screen. Those native surfaces are controlled by the Companion apps. HA's frontend service worker can also serve a cached page when network navigation times out.

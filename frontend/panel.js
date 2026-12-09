@@ -1,16 +1,16 @@
 import { messages, resolveLanguage } from './i18n.js';
 import { style, layout } from './style.js';
 const defaults = {brand_name:'', surface_branding:'ado', tab_title:'ADO Smart System', overview_name:'', overview_icon:'', logo_size:28,
-  loading_logo_mode:'ado', loading_footer_mode:'original', loading_footer_text:'',
+  loading_logo_mode:'ado', loading_footer_mode:'hidden', loading_footer_text:'',
   login_logo_mode:'ado', login_welcome:'' };
-const original = {...defaults, brand_name:'', tab_title:'', surface_branding:'original', loading_logo_mode:'original', login_logo_mode:'original'};
+const original = {...defaults, brand_name:'', tab_title:'', surface_branding:'original', loading_logo_mode:'original', loading_footer_mode:'original', login_logo_mode:'original'};
 const kinds = ['logo','dark_logo','favicon','loading_logo','login_logo'];
 const clone = value => JSON.parse(JSON.stringify(value));
 // Text and attributes are always escaped; uploaded images are base64 rasters.
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export class BrandingPanel extends HTMLElement {
   constructor() {
-    super(); this.attachShadow({mode:'open'}); this.prefs = {language:'auto', theme:'auto'};
+    super(); this.attachShadow({mode:'open'}); this.prefs = {language:'auto', theme:'system'};
     this.busy = false; this.status = ''; this.media = matchMedia('(prefers-color-scheme: dark)');
     this.onTheme = () => this.appearance();
   }
@@ -18,8 +18,9 @@ export class BrandingPanel extends HTMLElement {
     const prev = this._hass; this._hass = value;
     const userChanged = prev?.user?.id !== value?.user?.id;
     if (userChanged) {
-      this.prefs = {language:'auto', theme:'auto'};
+      this.prefs = {language:'auto', theme:'system'};
       try { this.prefs = {...this.prefs, ...JSON.parse(localStorage.getItem(this.prefKey) || '{}')}; } catch { /* optional storage */ }
+      if (!['light', 'dark', 'system'].includes(this.prefs.theme)) this.prefs.theme = 'system';
     }
     if (!this.loaded && !this.loading && value?.user?.is_admin && this.isConnected) this.load();
     if (userChanged || !prev || prev.language !== value?.language || prev.themes !== value?.themes) {
@@ -38,14 +39,18 @@ export class BrandingPanel extends HTMLElement {
   disconnectedCallback() { this.media.removeEventListener('change', this.onTheme); }
   appearance() {
     const mode = this.prefs.theme;
-    const dark = mode === 'dark' || (mode === 'system' && this.media.matches) || (mode === 'auto' && this.hass?.themes?.darkMode);
+    const dark = mode === 'dark' || (mode === 'system' && this.media.matches);
     this.dark = Boolean(dark);
-    const palette = mode === 'auto' ? {} : dark ? {
-      '--primary-background-color':'#111820','--card-background-color':'#1c252f','--secondary-background-color':'#273440',
-      '--primary-text-color':'#edf2f7','--secondary-text-color':'#afbdc9','--divider-color':'#40505f','--primary-color':'#74c7ff','--text-primary-color':'#06283c', '--input-fill-color':'#18212a',
+    // Inherit the active HA palette when its mode matches. Use HA's default
+    // surface and text colors when previewing the opposite appearance.
+    const palette = dark === this.hass?.themes?.darkMode ? {} : dark ? {
+      '--primary-background-color':'#111111','--card-background-color':'#1c1c1c','--secondary-background-color':'#282828',
+      '--primary-text-color':'#e1e1e1','--secondary-text-color':'#9b9b9b','--divider-color':'rgba(225,225,225,.12)',
+      '--input-fill-color':'rgba(255,255,255,.05)',
     } : {
-      '--primary-background-color':'#f6f8fa','--card-background-color':'#fff','--secondary-background-color':'#edf2f7',
-      '--primary-text-color':'#172b3a','--secondary-text-color':'#536779','--divider-color':'#cbd5df','--primary-color':'#0276b1','--text-primary-color':'#fff','--input-fill-color':'#fff',
+      '--primary-background-color':'#fafafa','--card-background-color':'#fff','--secondary-background-color':'#e5e5e5',
+      '--primary-text-color':'#212121','--secondary-text-color':'#727272','--divider-color':'rgba(0,0,0,.12)',
+      '--input-fill-color':'rgba(0,0,0,.04)',
     };
     for (const key of ['--primary-background-color','--card-background-color','--secondary-background-color','--primary-text-color','--secondary-text-color','--divider-color','--primary-color','--text-primary-color','--input-fill-color']) {
       if (palette[key]) this.style.setProperty(key, palette[key]); else this.style.removeProperty(key);
@@ -176,7 +181,7 @@ export class BrandingPanel extends HTMLElement {
     const section = (id, icon, content, preview) => `<section id="section-${id}" class="card surface"><h2><ha-icon icon="${icon}"></ha-icon>${esc(t[id])}</h2><div class="surface-preview mock">${preview}</div>${content}</section>`;
     this.shadowRoot.innerHTML = `<style>${style}${layout}</style>
       <header><ha-menu-button></ha-menu-button><img id="panel-logo" alt="ADO"><div class="heading"><strong>ADO Smart Branding</strong><h1>${esc(t.title)}</h1></div>
-      <div class="preferences">${select('theme',[['auto',t.auto],['light',t.light],['dark',t.dark],['system',t.system]])}${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}</div></header>
+      <div class="preferences">${select('theme',[['light',t.light],['dark',t.dark],['system',t.system]])}${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}</div></header>
       <main><div class="surfaces">
       ${section('sidebar','mdi:page-layout-sidebar-left',field('brand_name')+asset('logo'),'<div class="brand"><img id="preview-logo" alt="ADO"><span id="preview-brand"></span></div>')}
       ${section('browser','mdi:tab',field('tab_title')+asset('favicon'),'<div class="tab"><img id="preview-favicon" alt=""><span id="preview-tab"></span></div>')}

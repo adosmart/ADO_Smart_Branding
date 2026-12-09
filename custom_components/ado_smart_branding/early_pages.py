@@ -47,9 +47,25 @@ def decorate(body: str, page: str, config: dict) -> str:
     options = {"page": page}
     if page == "loading":
         footer_mode = settings["loading_footer_mode"]
-        if footer_mode == "original":
-            return body
-        options.update(mode=footer_mode, text=settings["loading_footer_text"])
+        if footer_mode == "hidden":
+            return body.replace(
+                "</head>",
+                "<style>#ha-launch-screen .ohf-logo{visibility:hidden!important}</style></head>",
+                1,
+            )
+        if footer_mode == "custom" and (footer := settings["loading_footer_text"]):
+            # Keep HA's original attribution node so its runtime can still look it up.
+            return body.replace(
+                '<div class="ohf-logo">',
+                '<div class="ohf-logo"><span>' + escape(footer) + "</span>",
+                1,
+            ).replace(
+                "</head>",
+                "<style>#ha-launch-screen .ohf-logo>picture,"
+                "#ha-launch-screen-attribution{display:none!important}</style></head>",
+                1,
+            )
+        return body
     else:
         options["text"] = settings["login_welcome"]
         if not options["text"]:

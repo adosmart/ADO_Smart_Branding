@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — 2026-12-09
+
+- Default to a hidden loading-screen footer for new installations and the ADO preset.
+- Render loading footer options in the initial HTML and refresh the branding adapter immediately when a webview returns to the foreground.
+- Simplify the manager appearance to Light, Dark and System, using Home Assistant's palette.
+- Revise installation, configuration and Companion compatibility documentation.
+
 ## 0.3.0 — 2026-12-09
 
 - Simplify the manager into four cards with a branded header and no jump menu.

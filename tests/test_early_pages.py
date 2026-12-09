@@ -28,7 +28,7 @@ def test_early_page_wrap_ignores_stock_and_unrecognized_documents():
         == "<head></head>"
     )
     result = decorate(launch, "loading", {"settings": settings, "assets": {}})
-    assert "early.js?" in result and "&quot;hidden&quot;" in result
+    assert "visibility:hidden!important" in result and "<script" not in result
 
 
 def test_welcome_text_is_data_in_html():
@@ -52,3 +52,14 @@ def test_loading_logo_is_replaced_in_initial_html_without_javascript():
     assert 'src="/ado_smart_branding/brand/logo.png"' in result
     assert 'srcset="/ado_smart_branding/brand/dark_logo.png"' in result
     assert "<script" not in result
+
+
+def test_footer_defaults_hidden_and_custom_text_is_escaped_before_script():
+    from custom_components.ado_smart_branding.const import DEFAULTS
+
+    html = '<head></head><div id="ha-launch-screen"><div class="ohf-logo"></div></div>'
+    rendered = decorate(html, "loading", {"settings": DEFAULTS, "assets": {}})
+    assert "visibility:hidden!important" in rendered
+    settings = {**DEFAULTS, "loading_footer_mode": "custom", "loading_footer_text": "<ADO>"}
+    rendered = decorate(html, "loading", {"settings": settings, "assets": {}})
+    assert "<span>&lt;ADO&gt;</span>" in rendered and "<script" not in rendered
