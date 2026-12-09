@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 — 2026-12-09
+
+- Apply the configured browser tab title to the login page before sign-in.
+
 ## 1.0.4 — 2026-12-09
 
 - Leave the title field empty by default and show ADO Smart System as the tab fallback.

@@ -14,12 +14,22 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def decorate(body: str, page: str, config: dict) -> str:
-    """Add a same-origin script only to a recognized HA document."""
+    """Apply branding only to a recognized HA document."""
     marker = 'id="ha-launch-screen"' if page == "loading" else "<ha-authorize>"
     if marker not in body or "</head>" not in body:
         return body
     settings = config["settings"]
     assets = config["assets"]
+    if page == "login":
+        title = settings["tab_title"]
+        if not title and settings["surface_branding"] == "ado":
+            title = "ADO Smart System"
+        if title:
+            body = body.replace(
+                "<title>Home Assistant</title>",
+                f"<title>{escape(title)}</title>",
+                1,
+            )
     favicon = assets.get("favicon")
     if not favicon and settings["surface_branding"] == "ado":
         favicon = f"{BASE}/brand/icon.png?v={VERSION}"

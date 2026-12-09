@@ -88,3 +88,17 @@ def test_ado_favicon_is_available_in_initial_loading_and_login_html():
         assert 'href="/ado_smart_branding/brand/icon.png?v=' in rendered
         assert "favicon.ico" not in rendered
         assert "<script" not in rendered
+
+
+def test_login_title_uses_brand_named_title_or_stock_before_javascript():
+    body = "<head><title>Home Assistant</title></head><ha-authorize></ha-authorize>"
+    assert decorate(body, "login", {"settings": ORIGINAL, "assets": {}}) == body
+
+    branded = {**ORIGINAL, "surface_branding": "ado"}
+    rendered = decorate(body, "login", {"settings": branded, "assets": {}})
+    assert "<title>ADO Smart System</title>" in rendered
+
+    custom = {**branded, "tab_title": "Client & <Home>"}
+    rendered = decorate(body, "login", {"settings": custom, "assets": {}})
+    assert "<title>Client &amp; &lt;Home&gt;</title>" in rendered
+    assert "<script" not in rendered
