@@ -64,7 +64,6 @@ test('language, theme, mobile layout and account scoped preferences',async ({pag
   await page.locator('#language').selectOption('zh-HK');
   await expect(page.locator('h1')).toHaveText('品牌管理');
   await expect(page.locator('#save')).toHaveText('儲存設定');
-  await expect(page.locator('#defaults')).toHaveCount(0);
   await expect(page.locator('#theme option')).toHaveCount(3);
   await page.locator('#theme').selectOption('dark');
   await expect(page.locator('ado-test-panel')).toHaveCSS('background-color','rgb(17, 17, 17)');
@@ -85,4 +84,22 @@ test('missing shell selectors fail harmlessly; dark logo and resets',async ({pag
   await expect(page.locator('head link[rel=icon]')).toHaveAttribute('href','/ado_smart_branding/brand/dark_icon.png');
   await page.evaluate(()=>{document.querySelector('home-assistant').remove();adapter.apply();adapter.dispose();});
   await expect(page.locator('ado-test-panel')).toBeVisible();
+});
+
+
+test('restore ADO defaults previews a hidden loading footer before saving', async ({ page }) => {
+  await setup(page);
+  await page.locator('#brand_name').fill('Customer Home');
+  await page.locator('#loading_footer_mode').selectOption('custom');
+  await page.locator('#loading_footer_text').fill('Customer footer');
+  await page.locator('details summary').click();
+  await page.getByRole('button', {name:'Restore ADO Default Branding'}).click();
+  await expect(page.locator('#brand_name')).toHaveValue('');
+  await expect(page.locator('#tab_title')).toHaveValue('ADO Smart System');
+  await expect(page.locator('#loading_footer_mode')).toHaveValue('hidden');
+  await expect(page.locator('#preview-loading-footer')).toBeHidden();
+  expect(await page.evaluate(()=>window.savedBundle)).toBeUndefined();
+  await page.locator('#save').click();
+  await expect(page.locator('[role=status]')).toContainText('Saved.');
+  expect(await page.evaluate(()=>window.savedBundle.settings.loading_footer_mode)).toBe('hidden');
 });

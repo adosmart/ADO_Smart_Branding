@@ -1,7 +1,7 @@
 """Constants; no customer or instance data is stored in portable bundles."""
 
 DOMAIN = "ado_smart_branding"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 PANEL = "ado-smart-branding"
 BASE = "/ado_smart_branding"
 EVENT = f"{DOMAIN}_updated"

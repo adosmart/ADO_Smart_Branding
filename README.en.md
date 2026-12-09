@@ -4,7 +4,7 @@
 
 A local Home Assistant integration for managing and deploying visual branding across installations. Default brand: **ADO Smart System**. Domain: `ado_smart_branding`. The frontend bundle is included; end users do not compile anything.
 
-Version **1.0.1**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
+Version **1.0.2**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
 
 ## Features
 
@@ -35,6 +35,8 @@ Copy the entire `custom_components/ado_smart_branding` directory to `/config/cus
 HA OS, Container and Green use the same custom integration layout. This integration relies on HA's Python and Pillow, without architecture-specific binaries or external services. ARM64, Green and HA OS have not been tested on actual hardware.
 
 ## Configuration and restoration
+
+**Restore ADO Default Branding** under **More options** previews the defaults with the loading footer hidden. Select **Save settings** to apply.
 
 Edit the draft and inspect the preview, then **Save settings**. An authenticated subscription updates online sessions automatically without restarting HA. **Cancel changes** reloads the latest server configuration. Concurrent edits are checked with revisions; stale saves are rejected.
 
@@ -76,4 +78,4 @@ Browser tests use `/usr/bin/chromium`, overridden by `CHROMIUM_PATH`. `frontend/
 
 CI runs Python and Chromium tests, verifies the committed bundle and builds the ZIP. Confirm the target repository and permissions before pushing or releasing. Manually dispatch **Prepare draft release** with a tag matching manifest.json; it creates a draft only. A responsible reviewer publishes it. Configure approvers on the GitHub `release` environment if desired. HACS installs the custom_components directory from source without a frontend build.
 
-Local archive: `dist/ado-smart-branding-1.0.1.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.
+Local archive: `dist/ado-smart-branding-1.0.2.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — 2026-12-09
+
+- Restore the ADO defaults button. Applying the preset keeps the loading footer hidden.
+
 ## 1.0.1 — 2026-12-09
 
 - Migrate the original loading footer to hidden when ADO branding is active. Keep custom text and preserve the stock footer after full Home Assistant restoration.

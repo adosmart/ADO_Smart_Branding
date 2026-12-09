@@ -11,7 +11,7 @@ const en = {
   importHint:'Package imported into the preview. Save settings to apply.', error:'Operation failed. Check the file, connection and administrator permissions.',
   invalid:'Invalid package or image. Use a version 1 ADO branding JSON package (max 15 MiB) and supported raster images.',
   conflict:'Another administrator saved a change. Cancel changes to reload the latest settings before saving.',
-  admin:'Administrator access required.', loading:'Loading…', dirty:'Unsaved changes', unchanged:'All changes saved', overview:'Overview', browser:'Browser tab', menu:'Open sidebar', defaults:'Use ADO defaults',
+  admin:'Administrator access required.', loading:'Loading…', dirty:'Unsaved changes', unchanged:'All changes saved', overview:'Overview', browser:'Browser tab', menu:'Open sidebar', defaults:'Restore ADO Default Branding',
 };
 const zhHans = {
   title:'品牌管理', subtitle:'为 Home Assistant 配置本地企业品牌。', identity:'品牌信息', images:'品牌图片', preview:'实时效果预览',
@@ -25,7 +25,7 @@ const zhHans = {
   resetConfirm:'恢复所有 Home Assistant 原始品牌？确认后立即生效。',
   importHint:'配置已导入预览，保存设置后生效。', error:'操作失败，请检查文件、连接和管理员权限。', invalid:'配置包或图片无效。请使用版本 1 的 ADO 品牌 JSON 配置包（最多 15 MiB）及支持的图片格式。',
   conflict:'其他管理员已保存更改。请取消修改，重新载入最新设置后再保存。',
-  admin:'需要管理员权限。', loading:'正在加载…', dirty:'有未保存的修改', unchanged:'已保存所有修改', overview:'概览', browser:'浏览器标签页', menu:'打开侧边栏', defaults:'使用 ADO 默认品牌',
+  admin:'需要管理员权限。', loading:'正在加载…', dirty:'有未保存的修改', unchanged:'已保存所有修改', overview:'概览', browser:'浏览器标签页', menu:'打开侧边栏', defaults:'恢复 ADO 默认品牌',
 };
 const zhHK = {
   title:'品牌管理', subtitle:'為 Home Assistant 設定本地企業品牌。', identity:'品牌資料', images:'品牌圖片', preview:'即時效果預覽',
@@ -39,7 +39,7 @@ const zhHK = {
   resetConfirm:'還原所有 Home Assistant 原有品牌？確認後即時生效。',
   importHint:'設定已匯入預覽，儲存設定後生效。', error:'操作失敗，請檢查檔案、連線及管理員權限。', invalid:'設定套件或圖片無效。請使用版本 1 的 ADO 品牌 JSON 設定套件（最多 15 MiB）及支援的圖片格式。',
   conflict:'其他管理員已儲存變更。請取消修改，重新載入最新設定後再儲存。',
-  admin:'需要管理員權限。', loading:'載入中…', dirty:'有尚未儲存的修改', unchanged:'已儲存所有修改', overview:'總覽', browser:'瀏覽器分頁', menu:'開啟側邊欄', defaults:'使用 ADO 預設品牌',
+  admin:'需要管理員權限。', loading:'載入中…', dirty:'有尚未儲存的修改', unchanged:'已儲存所有修改', overview:'總覽', browser:'瀏覽器分頁', menu:'開啟側邊欄', defaults:'還原 ADO 預設品牌',
 };
 export const messages = { en, 'zh-Hans':zhHans, 'zh-HK':zhHK };
 export function resolveLanguage(value) {

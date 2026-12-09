@@ -190,7 +190,7 @@ export class BrandingPanel extends HTMLElement {
       ${section('loadingPage','mdi:progress-clock',mode('loading_logo_mode',['ado','original','upload'])+asset('loading_logo')+mode('loading_footer_mode',s.surface_branding === 'original' ? ['original','hidden','custom'] : ['hidden','custom'])+field('loading_footer_text'),'<div class="scene loading-scene"><img id="preview-loading-logo" alt=""><small id="preview-loading-footer"></small></div>')}
       ${section('loginPage','mdi:login',mode('login_logo_mode',['ado','original','upload'])+asset('login_logo')+field('login_welcome'),'<div class="scene"><img id="preview-login-logo" alt=""><strong id="preview-login-welcome"></strong></div>')}
       </div><footer>
-      <details><summary>${esc(t.more)}</summary><div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div></details>
+      <details><summary>${esc(t.more)}</summary><div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="defaults">${esc(t.defaults)}</button><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div></details>
       <div class="savebar"><span id="dirty" class="muted"></span><button id="cancel">${esc(t.cancel)}</button><button id="save" class="primary">${esc(t.save)}</button></div>
       <input id="package" type="file" accept="application/json,.json" hidden><div role="status" class="status">${esc(this.status)}</div></footer></main>`;
     const root = this.shadowRoot;
@@ -212,6 +212,13 @@ export class BrandingPanel extends HTMLElement {
     root.getElementById('save').onclick = () => this.save();
     root.getElementById('cancel').onclick = () => this.operate(()=>this.load());
     root.getElementById('reset').onclick = () => { if (confirm(t.resetConfirm)) { this.draft = {format:'ado-smart-branding',version:1,settings:{...original},assets:{}}; this.status=''; this.save(); } };
+    root.getElementById('defaults').onclick = () => {
+      this.draft.settings = {...defaults};
+      this.draft.assets = {};
+      this.status = '';
+      this.render();
+      this.shadowRoot.querySelector('details').open = true;
+    };
     root.getElementById('import').onclick = () => root.getElementById('package').click();
     root.getElementById('package').onchange = event => this.importFile(event.target.files[0]);
     root.getElementById('export').onclick = () => this.exportFile();

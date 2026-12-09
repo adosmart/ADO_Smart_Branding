@@ -4,7 +4,7 @@
 
 ADO Smart Branding 是面向智能家居项目交付的 Home Assistant 品牌管理集成。管理员可统一配置侧边栏、浏览器标签页、加载页及登录页，并在不同项目之间迁移品牌配置。默认品牌为 **ADO Smart System**。
 
-当前版本 **1.0.1**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
+当前版本 **1.0.2**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
 
 ## 功能
 
@@ -35,6 +35,8 @@ ADO Smart Branding 是面向智能家居项目交付的 Home Assistant 品牌管
 HA OS、Container、Green 使用相同的 custom integration 布局；Python 和 Pillow 使用 HA 自带版本，没有架构专属依赖或外部服务。ARM64、Green 和 HA OS 尚未实机验证。
 
 ## 配置与恢复
+
+在「更多选项」中选择 **恢复 ADO 默认品牌**，会先预览默认品牌（加载页底部隐藏），点击 **保存设置** 后生效。
 
 在管理页修改，每张设置卡片即时预览，点击 **保存设置** 后向所有在线用户自动推送。未保存内容只存在页面内。**取消修改**重新加载服务器最新配置。两个管理员同时编辑时，较旧 revision 会被拒绝，避免无声覆盖。
 
@@ -76,4 +78,4 @@ python scripts/package.py
 
 GitHub Actions 运行 Python 与 Chromium 测试、校验构建产物一致性并生成安装 ZIP。正式发布前先确认目标仓库和权限，再手动运行 **Prepare draft release**（标签须匹配 manifest 版本）；流程只创建草稿 Release，审核后由负责人发布。建议为 GitHub `release` environment 配置审核人。HACS 从仓库的 custom_components 目录安装；无需在客户环境构建。
 
-本地安装包位于 `dist/ado-smart-branding-1.0.1.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
+本地安装包位于 `dist/ado-smart-branding-1.0.2.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
