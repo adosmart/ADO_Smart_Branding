@@ -183,7 +183,7 @@ export class BrandingPanel extends HTMLElement {
     const section = (id, icon, content, preview) => `<section id="section-${id}" class="card surface"><h2><ha-icon icon="${icon}"></ha-icon>${esc(t[id])}</h2><div class="surface-preview mock">${preview}</div>${content}</section>`;
     this.shadowRoot.innerHTML = `<style>${style}${layout}</style>
       <header><ha-menu-button></ha-menu-button><img id="panel-logo" alt="ADO"><div class="heading"><strong>ADO Smart Branding</strong><h1>${esc(t.title)}</h1></div>
-      <div class="preferences">${select('theme',[['light',t.light],['dark',t.dark],['system',t.system]])}${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}</div></header>
+      <div class="preferences">${select('theme',[['system',t.system],['dark',t.dark],['light',t.light]])}${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}</div></header>
       <main><div class="surfaces">
       ${section('sidebar','mdi:page-layout-sidebar-left',field('brand_name')+asset('logo'),'<div class="brand"><img id="preview-logo" alt="ADO"><span id="preview-brand"></span></div>')}
       ${section('browser','mdi:tab',field('tab_title')+asset('favicon'),'<div class="tab"><img id="preview-favicon" alt=""><span id="preview-tab"></span></div>')}

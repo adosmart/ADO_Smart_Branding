@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — 2026-12-09
+
+- Order appearance options as System, Dark, then Light.
+
 ## 1.0.2 — 2026-12-09
 
 - Restore the ADO defaults button. Applying the preset keeps the loading footer hidden.
