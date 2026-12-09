@@ -2,9 +2,9 @@
 
 [繁體中文（香港）](README.zh-HK.md) · [English](README.en.md)
 
-ADO Smart Branding 是面向智能家居项目交付的 Home Assistant 品牌管理集成。管理员可统一配置侧边栏、浏览器标签页、加载页及登录页，并在不同项目之间迁移品牌配置。默认品牌为 **ADO Smart System**。
+轻量、本地运行的 Home Assistant 企业品牌集成。默认品牌 **ADO Smart System**，Domain：`ado_smart_branding`。自带已构建前端，安装者无需 Node.js 或编译。
 
-当前版本 **1.0.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
+当前版本 **0.3.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
 
 ## 功能
 
@@ -12,21 +12,21 @@ ADO Smart Branding 是面向智能家居项目交付的 Home Assistant 品牌管
 - 浏览器标签页默认使用深浅自适应 ADO 图标，可上传替换，标题可单独自定义。
 - 管理员专属图形化页面：实时草稿预览、保存、取消、逐项恢复、恢复原始 HA 品牌及 ADO 默认品牌。
 - 本地图片上传、更换、预览和删除；版本化 JSON 品牌包导入／导出，包含图片，无需 YAML 和 www 目录。
-- 简体中文、香港繁体中文、英文；默认跟随 HA 用户语言。管理页面提供浅色、深色和跟随系统三种外观，使用 Home Assistant 的配色。
+- 简体中文、香港繁体中文、英文；默认跟随 HA 用户语言。管理页面主题默认跟随 HA，也可选浅色、深色或系统。
 - 页面语言／主题仅保存在当前浏览器、当前管理员账号下，不更改任何 HA 用户设置。
 
-加载页和登录页可单独选择 HA 原样、透明 ADO 标志或上传图片。加载页底部默认隐藏，也可显示原始署名或自定义文字。升级保留现有选择。登录页欢迎语可编辑。保存后刷新网页可查看效果。Companion 内嵌 HA 网页使用同一套品牌配置。App 自己绘制的启动、刷新等待画面及桌面图标由 iOS／Android 客户端控制。移动网页兼容性已用浏览器测试，Companion 真机仍待验证。
+加载页和登录页可单独选择 HA 原样、透明 ADO 标志或上传图片。加载页底部支持保留、隐藏和自定义，登录页欢迎语可编辑。保存后刷新网页可查看效果。Companion 内部网页可使用同一前端机制，但 **iOS/Android 真机尚未验证**；不修改原生应用名称、手机主屏幕图标。移动端侧边栏关闭时品牌也随之隐藏，这是 HA 原有布局。
 
 ## 安装
 
-### HACS 安装
+### HACS 自定义仓库（代码推送并发布后可用）
 
-1. HACS → 自定义仓库，添加 `https://github.com/adosmart/ADO_Smart_Branding`，类别选择 **集成**。
+1. HACS → 自定义仓库，添加公司确认的仓库 URL，类别选 **Integration**。当前检出目标为 `https://github.com/adosmart/ADO_Smart_Branding`；已确认使用此现有仓库。
 2. 下载 **ADO Smart Branding**，重启 HA。
 3. 设置 → 设备与服务 → 添加集成 → **ADO Smart Branding**。
 4. 管理员打开侧边栏 **ADO Smart Branding**。
 
-已安装的用户可在 HACS 中更新版本，随后重启 Home Assistant 并刷新网页。
+HACS 只能访问公开仓库。此项目不会修改公司仓库的可见性。私有仓库请采用手动安装。尚未实测远端 HACS 下载／更新；发布状态以仓库 Releases 页面为准。
 
 ### 手动安装
 
@@ -36,11 +36,11 @@ HA OS、Container、Green 使用相同的 custom integration 布局；Python 和
 
 ## 配置与恢复
 
-在管理页修改，每张设置卡片即时预览，点击 **保存设置** 后向所有在线用户自动推送。未保存内容只存在页面内。**取消修改**重新加载服务器最新配置。两个管理员同时编辑时，较旧 revision 会被拒绝，避免无声覆盖。
+在管理页修改，右侧即时预览，点击 **保存设置** 后向所有在线用户自动推送。未保存内容只存在页面内。**取消修改**重新加载服务器最新配置。两个管理员同时编辑时，较旧 revision 会被拒绝，避免无声覆盖。
 
-品牌名称留空时使用 ADO 或已上传的标志。删除自定义图片后回到该位置的默认图标。**恢复 Home Assistant 原始品牌**经确认后立即保存完整恢复结果；**使用 ADO 默认品牌**先修改草稿，保存后生效。
+文字留空／点击单项 **恢复原始设置**，保存后恢复 HA 本来显示。删除图片会恢复对应原始资源；未上传深色 Logo 时使用浅色 Logo。**恢复 Home Assistant 原始品牌**经确认后立即保存完整恢复结果；**使用 ADO 默认品牌**先修改草稿，保存后生效。
 
-图片支持静态 PNG、JPEG、WebP；每张不超过 2 MiB、每边不超过 4096、总像素不超过 800 万。服务器完整解码并重新编码 PNG，移除元数据。拒绝 SVG、ICO、动画及损坏图片。可将 ICO 转为 PNG 后上传。
+图片支持静态 PNG、JPEG、WebP；每张不超过 2 MiB、每边不超过 4096、总像素不超过 800 万。服务器完整解码并重新编码 PNG，移除元数据。拒绝 SVG、ICO、动画及损坏图片。可将 ICO 转为 PNG 后上传。图标名称使用 `mdi:home` 等 `mdi:` 标识。
 
 已打开的浏览器或 Companion 网页可能保留 favicon 缓存；如未更新请刷新。首次安装／代码更新需要重启 HA 和刷新网页；单纯保存品牌设置无需重启。
 
@@ -76,4 +76,9 @@ python scripts/package.py
 
 GitHub Actions 运行 Python 与 Chromium 测试、校验构建产物一致性并生成安装 ZIP。正式发布前先确认目标仓库和权限，再手动运行 **Prepare draft release**（标签须匹配 manifest 版本）；流程只创建草稿 Release，审核后由负责人发布。建议为 GitHub `release` environment 配置审核人。HACS 从仓库的 custom_components 目录安装；无需在客户环境构建。
 
-本地安装包位于 `dist/ado-smart-branding-1.0.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
+本地安装包位于 `dist/ado-smart-branding-0.3.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
+
+
+### ADO Smart Connect 图标
+
+从 0.3.1 起，启用品牌管理后，HA 应用信息页与应用列表中的 ADO Smart Connect 图标会使用透明 ADO 标志，并跟随 HA 深浅模式切换。此适配只在配置页面处理 Connect 的原生图标，不改变其他应用图标。配合 Connect 1.0.3，可统一其 Web 页眉与原生应用图标。

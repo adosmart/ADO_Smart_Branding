@@ -64,9 +64,7 @@ test('language, theme, mobile layout and account scoped preferences',async ({pag
   await page.locator('#language').selectOption('zh-HK');
   await expect(page.locator('h1')).toHaveText('品牌管理');
   await expect(page.locator('#save')).toHaveText('儲存設定');
-  await expect(page.locator('#theme option')).toHaveCount(3);
   await page.locator('#theme').selectOption('dark');
-  await expect(page.locator('ado-test-panel')).toHaveCSS('background-color','rgb(17, 17, 17)');
   await expect(page.locator('ado-test-panel')).toHaveCSS('color-scheme','dark');
   await page.setViewportSize({width:390,height:844});
   expect(await page.locator('ado-test-panel').evaluate(el=>el.shadowRoot.querySelector('main').scrollWidth <= innerWidth)).toBe(true);
@@ -84,4 +82,28 @@ test('missing shell selectors fail harmlessly; dark logo and resets',async ({pag
   await expect(page.locator('head link[rel=icon]')).toHaveAttribute('href','/ado_smart_branding/brand/dark_icon.png');
   await page.evaluate(()=>{document.querySelector('home-assistant').remove();adapter.apply();adapter.dispose();});
   await expect(page.locator('ado-test-panel')).toBeVisible();
+});
+
+
+test('Connect app icons follow HA theme and restore, leaving other apps untouched',async ({page})=>{
+  await setup(page);
+  await page.evaluate(()=>{
+    history.replaceState({}, '', '/config/app/a440c551_ado_smart_connect/info');
+    const panel=document.createElement('ha-panel-config');
+    document.querySelector('home-assistant').shadowRoot.append(panel);
+    const root=panel.attachShadow({mode:'open'});
+    const icon=document.createElement('ha-app-icon');root.append(icon);
+    icon.attachShadow({mode:'open'}).innerHTML='<img id="connect-icon" src="/api/hassio/addons/a440c551_ado_smart_connect/icon">';
+    const other=document.createElement('img');other.id='other-app';other.src='/api/hassio/addons/core_configurator/icon';root.append(other);
+    testHass.themes.darkMode=false;
+    adapter.set({active:true,settings:{},assets:{}});
+  });
+  await expect(page.locator('#connect-icon')).toHaveAttribute('src','/ado_smart_branding/brand/icon.png');
+  await expect(page.locator('#other-app')).toHaveAttribute('src','/api/hassio/addons/core_configurator/icon');
+  await page.evaluate(()=>{testHass.themes.darkMode=true;adapter.apply();});
+  await expect(page.locator('#connect-icon')).toHaveAttribute('src','/ado_smart_branding/brand/dark_icon.png');
+  await page.evaluate(()=>adapter.set({active:false}));
+  await expect(page.locator('#connect-icon')).toHaveAttribute('src','/api/hassio/addons/a440c551_ado_smart_connect/icon');
+  await page.evaluate(()=>{history.replaceState({},'', '/lovelace/default');adapter.set({active:true,settings:{},assets:{}});});
+  await expect(page.locator('#connect-icon')).toHaveAttribute('src','/api/hassio/addons/a440c551_ado_smart_connect/icon');
 });

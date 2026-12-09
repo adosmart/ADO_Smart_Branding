@@ -1,11 +1,10 @@
 # Changelog
 
-## 1.0.0 — 2026-12-09
+## 0.3.1
 
-- Default to a hidden loading-screen footer for new installations and the ADO preset.
-- Render loading footer options in the initial HTML and refresh the branding adapter immediately when a webview returns to the foreground.
-- Simplify the manager appearance to Light, Dark and System, using Home Assistant's palette.
-- Revise installation, configuration and Companion compatibility documentation.
+- ADO Smart Connect 应用信息页与应用列表图标复用透明 ADO 标志，跟随 HA 深浅主题。
+- 只处理 Connect 原生图标，限定在配置页面，支持切换主题和恢复原始状态。
+
 
 ## 0.3.0 — 2026-12-09
 
