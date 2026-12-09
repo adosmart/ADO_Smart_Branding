@@ -41,3 +41,14 @@ def test_welcome_text_is_data_in_html():
     assert "<script>customer" not in result
     payload = re.search(r'data-ado="([^"]*)"', result)
     assert json.loads(unescape(payload[1]))["text"] == welcome
+
+
+def test_loading_logo_is_replaced_in_initial_html_without_javascript():
+    stock = "/static/images/home-assistant-logo-loading.svg"
+    launch = f'<head></head><div id="ha-launch-screen"><img class="ha-logo" src="{stock}"></div>'
+    settings = {**ORIGINAL, "loading_logo_mode": "ado"}
+    result = decorate(launch, "loading", {"settings": settings, "assets": {}})
+    assert stock not in result
+    assert 'src="/ado_smart_branding/brand/logo.png"' in result
+    assert 'srcset="/ado_smart_branding/brand/dark_logo.png"' in result
+    assert "<script" not in result

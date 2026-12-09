@@ -47,7 +47,8 @@ async def test_save_persistence_subscription_and_conflict(manager):
     response = await view.post(request)
     assert response.status == 200
     await manager.hass.async_block_till_done()
-    assert events[0]["settings"]["brand_name"] == "ADO Smart System"
+    assert events[0]["settings"]["brand_name"] == ""
+    assert events[0]["settings"]["surface_branding"] == "ado"
     assert (await manager.store.async_load()) == manager.bundle
     # A new Store instance recovers the same committed images/settings.
     restored = BrandingManager(manager.hass)

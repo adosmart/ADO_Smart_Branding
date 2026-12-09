@@ -75,3 +75,7 @@ Object.assign(zhHK, {
   hidden:'隱藏', custom:'自訂文字', noImage:'未上載圖片',
   refresh:'重新整理網頁後可看到載入頁及登入頁的變更。上載透明 PNG 可保留鏤空效果。',
 });
+
+Object.assign(en, {logo:'Sidebar logo', more:'More options', brandPlaceholder:'Leave blank to show the ADO logo'});
+Object.assign(zhHans, {logo:'侧边栏标志', more:'更多选项', brandPlaceholder:'留空显示 ADO 标志'});
+Object.assign(zhHK, {logo:'側邊欄標誌', more:'更多選項', brandPlaceholder:'留空顯示 ADO 標誌'});

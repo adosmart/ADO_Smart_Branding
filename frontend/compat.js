@@ -86,16 +86,19 @@ export class BrandingAdapter {
       const ha = this.doc.querySelector('home-assistant');
       const hass = ha?.hass;
       const dark = hass?.themes?.darkMode ?? matchMedia('(prefers-color-scheme: dark)').matches;
-      if (a.favicon) {
+      const stock = s.surface_branding === 'original';
+      const brand = '/ado_smart_branding/brand/' + (dark ? 'dark_' : '');
+      const favicon = a.favicon || (!stock && brand + 'icon.png');
+      if (favicon) {
         for (const link of this.doc.head.querySelectorAll('link[rel~="icon"]')) {
-          this.attribute(link, 'href', a.favicon);
+          this.attribute(link, 'href', favicon);
           this.attribute(link, 'type', 'image/png');
           // HA favicon sizes (ICO / SVG) do not describe this PNG.
           this.attribute(link, 'sizes', 'any');
         }
         if (!this.doc.head.querySelector('link[rel~="icon"]')) {
           const link = this.add(this.doc.createElement('link'));
-          link.rel = 'icon'; link.href = a.favicon; link.type = 'image/png';
+          link.rel = 'icon'; link.href = favicon; link.type = 'image/png';
           this.doc.head.append(link);
         }
       }
@@ -103,11 +106,11 @@ export class BrandingAdapter {
         const sidebar = root.host?.localName === 'ha-sidebar';
         if (sidebar) {
           const title = root.querySelector('.title');
-          const src = (dark && a.dark_logo) || a.logo;
+          const src = !s.brand_name && ((dark && a.dark_logo) || a.logo || a.dark_logo || (!stock && brand + 'logo.png'));
           const name = title && [...title.childNodes].find(node => node.nodeType === 3 && node.textContent.trim());
           if (name && (src || s.brand_name)) {
             const label = this.add(this.doc.createElement('span'));
-            label.textContent = s.brand_name || name.textContent.trim();
+            label.textContent = s.brand_name || '';
             label.title = label.textContent;
             label.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.85em';
             this.property(name, 'textContent', '');
@@ -117,28 +120,11 @@ export class BrandingAdapter {
             root.append(style);
             if (src) {
               const img = this.add(this.doc.createElement('img'));
-              img.src = src; img.alt = ''; img.dataset.adoLogo = '';
-              img.style.cssText = `width:${s.logo_size}px;height:${s.logo_size}px;object-fit:contain;flex:none`;
+              img.src = src; img.alt = 'ADO'; img.dataset.adoLogo = '';
+              img.style.cssText = `max-width:96px;height:${s.logo_size || 28}px;object-fit:contain;flex:none`;
               title.prepend(img);
             }
           }
-          for (const path of [hass?.panels?.home ? 'home' : 'lovelace']) {
-            if (!hass?.panels?.[path]) continue;
-            const item = root.querySelector(`#sidebar-panel-${path}`);
-            this.text(item?.querySelector('.item-text'), s.overview_name);
-            if (s.overview_icon && item) {
-              const old = item.querySelector('[slot="start"]');
-              if (old) this.property(old.style, 'display', 'none');
-              const icon = this.add(this.doc.createElement('ha-icon'));
-              icon.dataset.adoIcon = ''; icon.slot = 'start'; icon.icon = s.overview_icon; item.prepend(icon);
-            }
-          }
-        }
-        // Only the top-level overview toolbar; never rename area/subview headings.
-        const path = location.pathname.replace(/\/$/, '');
-        const overviewPaths = hass?.panels?.home ? ['/home', '/home/overview', ''] : ['/lovelace', ''];
-        if (root.host?.localName === 'hui-root' && overviewPaths.includes(path) && !root.host._editMode) {
-          this.text(root.querySelector('.main-title'), s.overview_name);
         }
       }
       // Discard detached nodes to avoid retaining old navigation views.

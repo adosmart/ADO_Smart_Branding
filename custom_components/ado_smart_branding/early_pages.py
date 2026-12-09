@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from html import escape
 from pathlib import Path
 
@@ -21,13 +22,38 @@ def decorate(body: str, page: str, config: dict) -> str:
     assets = config["assets"]
     mode = settings[f"{page}_logo_mode"]
     logo = assets.get(f"{page}_logo", "") if mode == "upload" else mode
-    options = {"page": page, "logo": logo}
+    if logo not in ("", "original"):
+        stock = (
+            "/static/images/home-assistant-logo-loading.svg"
+            if page == "loading"
+            else "/static/icons/favicon-192x192.png"
+        )
+        width = 180 if page == "loading" else 144
+
+        def replace_logo(match):
+            src = f"{BASE}/brand/logo.png" if logo == "ado" else escape(logo, quote=True)
+            picture = (
+                f'<source media="(prefers-color-scheme: dark)" srcset="{BASE}/brand/dark_logo.png">'
+                if logo == "ado"
+                else ""
+            )
+            return (
+                f'<picture>{picture}<img class="ha-logo" src="{src}" alt="Brand logo" '
+                f'style="width:min(42vw,{width}px);height:auto;max-height:96px;'
+                'object-fit:contain;display:block"></picture>'
+            )
+
+        body = re.sub(rf'<img\b[^>]*\bsrc="{re.escape(stock)}"[^>]*>', replace_logo, body, count=1)
+    options = {"page": page}
     if page == "loading":
-        options.update(mode=settings["loading_footer_mode"], text=settings["loading_footer_text"])
+        footer_mode = settings["loading_footer_mode"]
+        if footer_mode == "original":
+            return body
+        options.update(mode=footer_mode, text=settings["loading_footer_text"])
     else:
         options["text"] = settings["login_welcome"]
-    if logo in ("", "original") and not options["text"] and options.get("mode") != "hidden":
-        return body
+        if not options["text"]:
+            return body
     data = escape(json.dumps(options, ensure_ascii=True), quote=True)
     script = f'<script src="{BASE}/frontend/early.js?v={VERSION}" data-ado="{data}" defer></script>'
     return body.replace("</head>", script + "</head>", 1)

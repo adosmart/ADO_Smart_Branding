@@ -8,3 +8,26 @@ header{position:sticky;top:0;z-index:2}.surface{scroll-margin-top:72px}.sticky{t
 nav{display:flex;flex-wrap:wrap;gap:6px}nav button{padding:6px 10px;min-height:36px}.brand span,.tab span,.overview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:760px){aside{grid-row:1}.preferences{margin-bottom:14px}}
 `;
+
+export const layout = `
+:host{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:14px 24px;gap:14px;flex-wrap:wrap}
+header img{width:76px;max-height:28px;object-fit:contain}
+.heading strong{font-size:16px;letter-spacing:-.025em}
+.heading h1{font-size:12px;color:var(--secondary-text-color);margin:2px 0 0}
+.preferences{margin:0 0 0 auto;gap:12px;flex-wrap:nowrap}
+.preferences label{min-width:0;font-size:12px}
+.preferences select{min-height:32px;padding:4px 8px}
+main{max-width:970px}
+.surfaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.surface{margin:0;border-radius:20px;padding:23px;min-width:0}
+.surface h2{font-size:18px;letter-spacing:-.02em}
+.mock{border:none;border-radius:14px;background:var(--secondary-background-color,#eee)}
+.brand{height:64px}.brand img{width:auto;max-width:110px}
+.tab{height:64px}.asset{padding:10px 0}
+footer{padding-top:16px}.savebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.savebar span{margin-inline-end:auto}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--secondary-text-color)}
+.status:empty{display:none}
+@media(max-width:760px){.surfaces{grid-template-columns:1fr}.surface{padding:16px}.preferences{margin-inline-start:0}}
+`;

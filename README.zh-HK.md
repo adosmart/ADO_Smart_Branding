@@ -4,13 +4,12 @@
 
 輕量、本地運作的 Home Assistant 企業品牌整合。預設品牌 **ADO Smart System**，Domain：`ado_smart_branding`。隨附已建置的前端，安裝時無須 Node.js 或自行編譯。
 
-目前版本 **0.2.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
+目前版本 **0.3.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
 
 ## 功能
 
-- 側邊欄左上角品牌名稱及 Logo，分別上載淺色／深色 Logo，尺寸 16–40 像素。
-- 獨立瀏覽器分頁標題及圖示。
-- 新版自動產生的 `home` 總覽名稱、圖示及根頁工具列標題；保留自動產生方式。沒有 `home` 時才回退至舊 `lovelace`。不修改自訂儀表板、區域子頁面、面板資料或預設頁面選擇。
+- 側邊欄預設顯示隨主題切換的 ADO 標誌，可上載一張圖片更換。填寫品牌名稱時顯示文字。
+- 瀏覽器分頁預設使用深淺自適應 ADO 圖示，可上載更換，亦可獨立自訂標題。
 - 管理員專用圖形介面：即時草稿預覽、儲存、取消、逐項還原、還原 HA 原有品牌及 ADO 預設品牌。
 - 本地圖片上載、更換、預覽及刪除；支援包含圖片的版本化 JSON 品牌設定套件匯入／匯出，無須編輯 YAML 或使用 www 目錄。
 - 香港繁體中文、簡體中文、英文；預設跟隨 HA 使用者語言。頁面主題可跟隨 HA、淺色、深色或系統。
@@ -41,7 +40,7 @@ HA OS、Container、Green 使用相同 custom integration 目錄結構，使用 
 
 文字留空或按單項 **還原原有設定**，儲存後恢復 HA 原有顯示。刪除圖片會還原原有資源；沒有深色 Logo 時使用淺色 Logo。**還原 Home Assistant 原有品牌**經確認後即時儲存完整還原結果；**使用 ADO 預設品牌**先修改草稿，儲存後生效。
 
-圖片支援靜態 PNG、JPEG、WebP，每張最多 2 MiB、每邊最多 4096 像素、總共最多 800 萬像素。伺服器完整解碼及重新編碼 PNG，移除中繼資料。拒絕 SVG、ICO、動畫及損壞圖片；ICO 請先轉成 PNG。總覽圖示使用 `mdi:home` 等 `mdi:` 名稱。
+圖片支援靜態 PNG、JPEG、WebP，每張最多 2 MiB、每邊最多 4096 像素、總共最多 800 萬像素。伺服器完整解碼及重新編碼 PNG，移除中繼資料。拒絕 SVG、ICO、動畫及損壞圖片；ICO 請先轉成 PNG。
 
 瀏覽器或 Companion 網頁可能快取分頁圖示；如未更新，請重新整理。首次安裝或程式碼更新需重新啟動 HA 並重新整理網頁；單純儲存品牌設定無須重新啟動。
 
@@ -77,4 +76,4 @@ python scripts/package.py
 
 GitHub Actions 執行 Python、Chromium 測試，檢查建置產物一致性並建立 ZIP。推送及正式發佈前先確認目標儲存庫和權限，再手動執行 **Prepare draft release**，標籤必須符合 manifest 版本；流程只建立草稿 Release，由負責人審核後發佈。建議為 GitHub `release` environment 設定審核人。HACS 從 custom_components 目錄安裝，客戶無須建置前端。
 
-本地安裝包：`dist/ado-smart-branding-0.2.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。
+本地安裝包：`dist/ado-smart-branding-0.3.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。

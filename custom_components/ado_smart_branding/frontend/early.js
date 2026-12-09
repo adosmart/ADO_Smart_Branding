@@ -1,23 +1,7 @@
 /* Scoped to the stock loading and sign-in HTML. Does not handle form fields. */
 (() => {
   const config = JSON.parse(document.currentScript.dataset.ado);
-  const theme = matchMedia('(prefers-color-scheme: dark)');
   const loading = config.page === 'loading';
-
-  function logo() {
-    if (!config.logo || config.logo === 'original') return;
-    const image = document.querySelector(loading ? '#ha-launch-screen .ha-logo' : '.content > .header > img');
-    if (!image) return;
-    image.src = config.logo === 'ado'
-      ? '/ado_smart_branding/brand/' + (theme.matches ? 'dark_' : '') + 'logo.png'
-      : config.logo;
-    image.alt = config.logo === 'ado' ? 'ADO' : '';
-    image.style.objectFit = 'contain';
-    image.style.width = loading ? 'min(42vw, 180px)' : 'min(45vw, 144px)';
-  }
-  logo();
-  theme.addEventListener('change', logo);
-
   if (loading) {
     const footer = document.querySelector('#ha-launch-screen .ohf-logo');
     if (footer && config.mode === 'hidden') footer.style.visibility = 'hidden';

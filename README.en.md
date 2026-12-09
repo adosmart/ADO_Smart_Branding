@@ -4,13 +4,12 @@
 
 A small local Home Assistant custom integration for company branding. Default brand: **ADO Smart System**. Domain: `ado_smart_branding`. The frontend bundle is included; end users do not compile anything.
 
-Version **0.2.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
+Version **0.3.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
 
 ## Features
 
-- Sidebar name and light/dark logos, with a 16–40 px logo size.
-- Separate browser tab title and favicon.
-- Display name and icon for the generated `home` overview and its root toolbar. Falls back to legacy `lovelace` only when `home` is absent. Does not take control of the generated dashboard, change panel metadata, rename area subviews or alter the default panel selection.
+- The sidebar displays the theme-aware ADO mark by default, or a single uploaded image. A custom name takes precedence over the logo.
+- The browser tab uses a light or dark ADO favicon by default, with optional upload and an independent custom title.
 - Administrator-only manager with draft preview, save, cancel, individual original-value restoration, full HA restoration and ADO defaults.
 - Local image upload, replacement, deletion and preview; versioned JSON packages containing settings and images.
 - English, Simplified Chinese and Hong Kong Traditional Chinese, following the HA user language by default. Page appearance follows HA or can use light, dark or system mode.
@@ -41,7 +40,7 @@ Edit the draft and inspect the preview, then **Save settings**. An authenticated
 
 Blank text or the individual restore button returns that field to HA's original display after saving. Removing an image restores its original resource; a missing dark logo falls back to the light logo. **Restore Home Assistant** asks for confirmation and immediately saves a full reset. **Use ADO defaults** changes the draft and requires saving.
 
-Images must be static PNG, JPEG or WebP, at most 2 MiB each, 4096 pixels per side and 8 million pixels total. The server fully decodes and re-encodes PNG, removing metadata. SVG, ICO, animation and malformed images are rejected. Convert ICO to PNG before uploading. Overview icons use `mdi:` names, such as `mdi:home`.
+Images must be static PNG, JPEG or WebP, at most 2 MiB each, 4096 pixels per side and 8 million pixels total. The server fully decodes and re-encodes PNG, removing metadata. SVG, ICO, animation and malformed images are rejected. Convert ICO to PNG before uploading.
 
 An already-open browser or Companion webview may cache its favicon; refresh if needed. First installation and code updates require a HA restart and browser refresh. Settings-only changes do not.
 
@@ -77,4 +76,4 @@ Browser tests use `/usr/bin/chromium`, overridden by `CHROMIUM_PATH`. `frontend/
 
 CI runs Python and Chromium tests, verifies the committed bundle and builds the ZIP. Confirm the target repository and permissions before pushing or releasing. Manually dispatch **Prepare draft release** with a tag matching manifest.json; it creates a draft only. A responsible reviewer publishes it. Configure approvers on the GitHub `release` environment if desired. HACS installs the custom_components directory from source without a frontend build.
 
-Local archive: `dist/ado-smart-branding-0.2.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.
+Local archive: `dist/ado-smart-branding-0.3.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.

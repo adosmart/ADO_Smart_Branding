@@ -23,6 +23,12 @@ def clean_settings(raw: object) -> dict:
     legacy = {"brand_name", "tab_title", "overview_name", "overview_icon", "logo_size"}
     if not isinstance(raw, dict) or not legacy <= raw.keys() <= ORIGINAL.keys():
         raise InvalidBranding("Invalid settings fields")
+    if "surface_branding" not in raw:
+        raw = {
+            **raw,
+            "surface_branding": "ado",
+            "brand_name": "" if raw["brand_name"] == "ADO Smart System" else raw["brand_name"],
+        }
     raw = {**ORIGINAL, **raw}
     result = {}
     for key in (
@@ -42,6 +48,7 @@ def clean_settings(raw: object) -> dict:
     ):
         raise InvalidBranding("Use an mdi: icon name")
     for key, options in {
+        "surface_branding": ("ado", "original"),
         "loading_logo_mode": ("original", "ado", "upload"),
         "login_logo_mode": ("original", "ado", "upload"),
         "loading_footer_mode": ("original", "hidden", "custom"),

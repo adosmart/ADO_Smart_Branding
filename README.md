@@ -4,13 +4,12 @@
 
 轻量、本地运行的 Home Assistant 企业品牌集成。默认品牌 **ADO Smart System**，Domain：`ado_smart_branding`。自带已构建前端，安装者无需 Node.js 或编译。
 
-当前版本 **0.2.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
+当前版本 **0.3.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
 
 ## 功能
 
-- 侧边栏左上角品牌名称与 Logo；分别上传浅色／深色 Logo，尺寸 16–40 px。
-- 独立浏览器标签页标题和 Favicon。
-- 新版自动生成默认 `home` 概览名称、图标；根页标题同步显示，保留自动生成方式。没有 `home` 时回退兼容旧 `lovelace` 概览。不修改用户自建仪表盘、区域子页面或 HA 默认页面选择。
+- 侧边栏默认显示随主题切换的 ADO 标志，可上传一张图片替换。填写品牌名称时显示文字。
+- 浏览器标签页默认使用深浅自适应 ADO 图标，可上传替换，标题可单独自定义。
 - 管理员专属图形化页面：实时草稿预览、保存、取消、逐项恢复、恢复原始 HA 品牌及 ADO 默认品牌。
 - 本地图片上传、更换、预览和删除；版本化 JSON 品牌包导入／导出，包含图片，无需 YAML 和 www 目录。
 - 简体中文、香港繁体中文、英文；默认跟随 HA 用户语言。管理页面主题默认跟随 HA，也可选浅色、深色或系统。
@@ -77,4 +76,4 @@ python scripts/package.py
 
 GitHub Actions 运行 Python 与 Chromium 测试、校验构建产物一致性并生成安装 ZIP。正式发布前先确认目标仓库和权限，再手动运行 **Prepare draft release**（标签须匹配 manifest 版本）；流程只创建草稿 Release，审核后由负责人发布。建议为 GitHub `release` environment 配置审核人。HACS 从仓库的 custom_components 目录安装；无需在客户环境构建。
 
-本地安装包位于 `dist/ado-smart-branding-0.2.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
+本地安装包位于 `dist/ado-smart-branding-0.3.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。

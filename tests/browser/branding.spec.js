@@ -31,9 +31,10 @@ test('sidebar, logo, favicon, title and original restore without changing panels
   },{pixel});
   await expect(page).toHaveTitle('Custom tab');
   await expect(page.locator('ha-sidebar .title')).toHaveText('ADO <Safe>');
-  await expect(page.locator('ha-sidebar img')).toHaveCSS('width','32px');
-  await expect(page.locator('#sidebar-panel-home .item-text')).toHaveText('Client Home');
-  await expect(page.locator('#sidebar-panel-home ha-icon')).toHaveJSProperty('icon','mdi:office-building');
+  await expect(page.locator('ha-sidebar img')).toHaveCount(0);
+  await expect(page.locator('#sidebar-panel-home .item-text')).toHaveText('Overview');
+  await expect(page.locator('#sidebar-panel-home ha-icon')).toHaveCount(0);
+  await expect(page.locator('[data-jump], #section-overview')).toHaveCount(0);
   await expect(page.locator('ha-sidebar #menu')).toBeVisible();
   await page.evaluate(()=>{document.title='Settings – Home Assistant';});
   await expect(page).toHaveTitle('Custom tab');
@@ -75,9 +76,10 @@ test('missing shell selectors fail harmlessly; dark logo and resets',async ({pag
   await setup(page);
   await page.evaluate(({pixel,original})=>{
     testHass.themes.darkMode=true;
-    adapter.set({active:true,settings:{...original,brand_name:'Night'},assets:{logo:'/light.png',dark_logo:`data:image/png;base64,${pixel}`}});
+    adapter.set({active:true,settings:original,assets:{}});
   },{pixel,original});
-  await expect(page.locator('ha-sidebar img')).toHaveAttribute('src',`data:image/png;base64,${pixel}`);
+  await expect(page.locator('ha-sidebar img')).toHaveAttribute('src','/ado_smart_branding/brand/dark_logo.png');
+  await expect(page.locator('head link[rel=icon]')).toHaveAttribute('href','/ado_smart_branding/brand/dark_icon.png');
   await page.evaluate(()=>{document.querySelector('home-assistant').remove();adapter.apply();adapter.dispose();});
   await expect(page.locator('ado-test-panel')).toBeVisible();
 });

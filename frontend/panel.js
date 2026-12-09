@@ -1,9 +1,9 @@
 import { messages, resolveLanguage } from './i18n.js';
-import { style } from './style.js';
-const defaults = {brand_name:'ADO Smart System', tab_title:'ADO Smart System', overview_name:'', overview_icon:'', logo_size:28,
-  loading_logo_mode:'original', loading_footer_mode:'original', loading_footer_text:'',
-  login_logo_mode:'original', login_welcome:'' };
-const original = {...defaults, brand_name:'', tab_title:''};
+import { style, layout } from './style.js';
+const defaults = {brand_name:'', surface_branding:'ado', tab_title:'ADO Smart System', overview_name:'', overview_icon:'', logo_size:28,
+  loading_logo_mode:'ado', loading_footer_mode:'original', loading_footer_text:'',
+  login_logo_mode:'ado', login_welcome:'' };
+const original = {...defaults, brand_name:'', tab_title:'', surface_branding:'original', loading_logo_mode:'original', login_logo_mode:'original'};
 const kinds = ['logo','dark_logo','favicon','loading_logo','login_logo'];
 const clone = value => JSON.parse(JSON.stringify(value));
 // Text and attributes are always escaped; uploaded images are base64 rasters.
@@ -88,6 +88,8 @@ export class BrandingPanel extends HTMLElement {
       const image = new Image(); image.src = `data:${file.type};base64,${data}`; await image.decode();
       if (image.width > 4096 || image.height > 4096 || image.width*image.height > 8_000_000) throw Error();
       this.draft.assets[kind] = data;
+      if (kind === 'logo') delete this.draft.assets.dark_logo;
+      if (kind === 'logo' || kind === 'favicon') this.draft.settings.surface_branding = 'ado';
       if (kind === 'loading_logo' || kind === 'login_logo') this.draft.settings[kind + '_mode'] = 'upload';
       this.status = ''; this.render();
     } catch { this.status = this.t.invalid; this.render(); }
@@ -102,8 +104,12 @@ export class BrandingPanel extends HTMLElement {
           Object.keys(bundle.settings).some(key => !Object.hasOwn(defaults, key)) ||
           Object.keys(bundle.assets).some(k => !kinds.includes(k))) throw Error();
       if (!['brand_name','tab_title','overview_name','overview_icon','logo_size'].every(key => Object.hasOwn(bundle.settings,key))) throw Error();
+      if (!Object.hasOwn(bundle.settings, 'surface_branding')) {
+        bundle.settings.surface_branding = 'ado';
+        if (bundle.settings.brand_name === 'ADO Smart System') bundle.settings.brand_name = '';
+      }
       bundle.settings = {...original, ...bundle.settings};
-      const modes = {loading_logo_mode:['original','ado','upload'], login_logo_mode:['original','ado','upload'], loading_footer_mode:['original','hidden','custom']};
+      const modes = {surface_branding:['ado','original'],loading_logo_mode:['original','ado','upload'], login_logo_mode:['original','ado','upload'], loading_footer_mode:['original','hidden','custom']};
       for (const [key, choices] of Object.entries(modes)) if (!choices.includes(bundle.settings[key])) throw Error();
       for (const [key,value] of Object.entries(bundle.settings)) {
         if (key === 'logo_size' ? !Number.isInteger(value) || value < 16 || value > 40 : typeof value !== 'string' || value.length > 80 || /[\x00-\x1f]/.test(value)) throw Error();
@@ -129,12 +135,17 @@ export class BrandingPanel extends HTMLElement {
     const root = this.shadowRoot, s = this.draft?.settings;
     if (!s || !root.querySelector('.mock')) return;
     const put = (id,value) => { root.getElementById(id).textContent = value; };
-    put('preview-brand',s.brand_name || 'Home Assistant'); put('preview-tab',s.tab_title || 'Home Assistant'); put('preview-overview',s.overview_name || this.t.overview);
+    const stock = s.surface_branding === 'original';
+    const brand = '/ado_smart_branding/brand/' + (this.dark ? 'dark_' : '');
     const img = root.getElementById('preview-logo');
-    img.src = (this.dark && this.assetSrc('dark_logo')) || this.assetSrc('logo'); img.hidden = !img.getAttribute('src');
-    img.style.width = `${s.logo_size}px`; img.style.height = `${s.logo_size}px`;
-    const icon = root.getElementById('preview-favicon'); icon.src = this.assetSrc('favicon'); icon.hidden = !icon.getAttribute('src');
-    root.getElementById('preview-icon').icon = s.overview_icon || 'mdi:home';
+    img.hidden = Boolean(s.brand_name.trim()) || stock;
+    img.src = (this.dark && this.assetSrc('dark_logo')) || this.assetSrc('logo') || this.assetSrc('dark_logo') || brand + 'logo.png';
+    img.style.height = s.logo_size + 'px';
+    put('preview-brand', s.brand_name.trim() || (stock ? 'Home Assistant' : ''));
+    put('preview-tab', s.tab_title || 'Home Assistant');
+    const icon = root.getElementById('preview-favicon');
+    icon.src = this.assetSrc('favicon') || (stock ? '/static/icons/favicon.ico' : brand + 'icon.png');
+    root.getElementById('panel-logo').src = brand + 'logo.png';
     for (const page of ['loading', 'login']) {
       const mode = s[page + '_logo_mode'];
       const logo = root.getElementById('preview-' + page + '-logo');
@@ -146,44 +157,46 @@ export class BrandingPanel extends HTMLElement {
     footer.hidden = s.loading_footer_mode === 'hidden';
     footer.textContent = (s.loading_footer_mode === 'custom' && s.loading_footer_text) || 'Open Home Foundation';
     put('preview-login-welcome', s.login_welcome || this.t.welcome);
+    root.getElementById('brand_name').placeholder = this.t.brandPlaceholder;
+    root.querySelector('[data-delete="logo"]').disabled = this.busy || (!this.assetSrc('logo') && !this.assetSrc('dark_logo'));
+    root.querySelector('#section-sidebar .asset').hidden = Boolean(s.brand_name.trim());
+    root.getElementById('loading_footer_text').closest('.field').hidden = s.loading_footer_mode !== 'custom';
     root.getElementById('loading_footer_text').disabled = this.busy || s.loading_footer_mode !== 'custom';
     put('dirty',this.dirty() ? this.t.dirty : this.t.unchanged);
   }
   render() {
     const t = this.t, s = this.draft?.settings;
     this.lang = this.prefs.language === 'auto' ? resolveLanguage(this.hass?.language) : this.prefs.language;
-    if (!this.hass?.user?.is_admin) { this.shadowRoot.innerHTML=`<style>${style}</style><main>${esc(t.admin)}</main>`; return; }
-    if (!s) { this.shadowRoot.innerHTML=`<style>${style}</style><main role="status">${esc(this.status || t.loading)}</main>`; return; }
+    if (!this.hass?.user?.is_admin) { this.shadowRoot.innerHTML=`<style>${style}${layout}</style><main>${esc(t.admin)}</main>`; return; }
+    if (!s) { this.shadowRoot.innerHTML=`<style>${style}${layout}</style><main role="status">${esc(this.status || t.loading)}</main>`; return; }
     const select = (key, values) => `<label>${esc(t[key])}<select id="${key}">${values.map(([v,label])=>`<option value="${v}" ${this.prefs[key]===v?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
     const field = key => `<div class="field"><label for="${key}">${esc(t[key])}</label><div class="row"><input id="${key}" data-field="${key}" ${key==='logo_size'?'type="number" min="16" max="40" step="1"':'type="text" maxlength="80"'} value="${esc(s[key])}"><button data-reset="${key}">${esc(t.fieldReset)}</button></div></div>`;
     const mode = (key, choices) => `<label class="field" for="${key}">${esc(t[key])}<select id="${key}" data-field="${key}">${choices.map(choice=>`<option value="${choice}" ${s[key]===choice?'selected':''}>${esc(t[choice === 'upload' ? 'uploaded' : choice])}</option>`).join('')}</select></label>`;
     const asset = kind => `<div class="asset"><label for="file-${kind}">${esc(t[kind])}</label><div class="asset-row">${this.assetSrc(kind)?`<img class="image-preview" src="${esc(this.assetSrc(kind))}" alt="">`:`<span class="asset-empty">${esc(t.noImage)}</span>`}<input id="file-${kind}" data-image="${kind}" type="file" accept="image/png,image/jpeg,image/webp" hidden><button data-upload="${kind}">${esc(t.upload)}</button><button data-delete="${kind}" ${!this.assetSrc(kind)?'disabled':''}>${esc(t.remove)}</button></div></div>`;
     const section = (id, icon, content, preview) => `<section id="section-${id}" class="card surface"><h2><ha-icon icon="${icon}"></ha-icon>${esc(t[id])}</h2><div class="surface-preview mock">${preview}</div>${content}</section>`;
-    this.shadowRoot.innerHTML = `<style>${style}</style>
-      <header><ha-menu-button></ha-menu-button><h1>${esc(t.title)}</h1></header><main>
-      <div class="preferences">${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}${select('theme',[['auto',t.auto],['light',t.light],['dark',t.dark],['system',t.system]])}</div>
-      <div class="columns"><div class="surfaces">
-      ${section('sidebar','mdi:page-layout-sidebar-left',field('brand_name')+field('logo_size')+asset('logo')+asset('dark_logo'),'<div class="brand"><img id="preview-logo" alt=""><span id="preview-brand"></span></div>')}
+    this.shadowRoot.innerHTML = `<style>${style}${layout}</style>
+      <header><ha-menu-button></ha-menu-button><img id="panel-logo" alt="ADO"><div class="heading"><strong>ADO Smart Branding</strong><h1>${esc(t.title)}</h1></div>
+      <div class="preferences">${select('theme',[['auto',t.auto],['light',t.light],['dark',t.dark],['system',t.system]])}${select('language',[['auto',t.auto],['zh-Hans','简体中文'],['zh-HK','繁體中文（香港）'],['en','English']])}</div></header>
+      <main><div class="surfaces">
+      ${section('sidebar','mdi:page-layout-sidebar-left',field('brand_name')+asset('logo'),'<div class="brand"><img id="preview-logo" alt="ADO"><span id="preview-brand"></span></div>')}
       ${section('browser','mdi:tab',field('tab_title')+asset('favicon'),'<div class="tab"><img id="preview-favicon" alt=""><span id="preview-tab"></span></div>')}
-      ${section('overview','mdi:view-dashboard-outline',field('overview_name')+field('overview_icon'),'<div class="overview"><ha-icon id="preview-icon"></ha-icon><span id="preview-overview"></span></div>')}
-      ${section('loadingPage','mdi:progress-clock',mode('loading_logo_mode',['original','ado','upload'])+asset('loading_logo')+mode('loading_footer_mode',['original','hidden','custom'])+field('loading_footer_text'),'<div class="scene loading-scene"><img id="preview-loading-logo" alt=""><small id="preview-loading-footer"></small></div>')}
-      ${section('loginPage','mdi:login',mode('login_logo_mode',['original','ado','upload'])+asset('login_logo')+field('login_welcome'),'<div class="scene"><img id="preview-login-logo" alt=""><strong id="preview-login-welcome"></strong></div>')}
-      </div>
-      <aside><section class="card sticky"><h2>${esc(t.changes)}</h2><nav>${['sidebar','browser','overview','loadingPage','loginPage'].map(id=>`<button data-jump="${id}">${esc(t[id])}</button>`).join('')}</nav><p>${esc(t.refresh)}</p><div id="dirty" class="muted"></div>
-      <div class="actions"><button id="save" class="primary">${esc(t.save)}</button><button id="cancel">${esc(t.cancel)}</button></div>
-      <div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="defaults">${esc(t.defaults)}</button></div>
-      <div class="actions"><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div><input id="package" type="file" accept="application/json,.json" hidden><div role="status" class="status">${esc(this.status)}</div></section></aside></div></main>`;
+      ${section('loadingPage','mdi:progress-clock',mode('loading_logo_mode',['ado','original','upload'])+asset('loading_logo')+mode('loading_footer_mode',['original','hidden','custom'])+field('loading_footer_text'),'<div class="scene loading-scene"><img id="preview-loading-logo" alt=""><small id="preview-loading-footer"></small></div>')}
+      ${section('loginPage','mdi:login',mode('login_logo_mode',['ado','original','upload'])+asset('login_logo')+field('login_welcome'),'<div class="scene"><img id="preview-login-logo" alt=""><strong id="preview-login-welcome"></strong></div>')}
+      </div><footer>
+      <details><summary>${esc(t.more)}</summary><div class="actions"><button id="reset" class="danger">${esc(t.reset)}</button><button id="defaults">${esc(t.defaults)}</button><button id="import">${esc(t.import)}</button><button id="export">${esc(t.export)}</button></div></details>
+      <div class="savebar"><span id="dirty" class="muted"></span><button id="cancel">${esc(t.cancel)}</button><button id="save" class="primary">${esc(t.save)}</button></div>
+      <input id="package" type="file" accept="application/json,.json" hidden><div role="status" class="status">${esc(this.status)}</div></footer></main>`;
     const root = this.shadowRoot;
     root.querySelector('ha-menu-button').hass = this.hass;
     root.querySelector('ha-menu-button').narrow = this.narrow;
-    for (const input of root.querySelectorAll('[data-field]')) input.oninput = () => { this.draft.settings[input.dataset.field] = input.type === 'number' ? Number(input.value) : input.value; this.preview(); };
-    for (const button of root.querySelectorAll('[data-reset]')) button.onclick = () => { this.draft.settings[button.dataset.reset] = original[button.dataset.reset]; this.render(); };
+    for (const input of root.querySelectorAll('[data-field]')) input.oninput = () => { if (input.dataset.field === 'brand_name' || input.dataset.field === 'tab_title') this.draft.settings.surface_branding = 'ado'; this.draft.settings[input.dataset.field] = input.type === 'number' ? Number(input.value) : input.value; this.preview(); };
+    for (const button of root.querySelectorAll('[data-reset]')) button.onclick = () => { if (button.dataset.reset === 'brand_name') this.draft.settings.surface_branding = 'ado'; this.draft.settings[button.dataset.reset] = original[button.dataset.reset]; this.render(); };
     for (const button of root.querySelectorAll('[data-upload]')) button.onclick = () => root.getElementById(`file-${button.dataset.upload}`).click();
     for (const input of root.querySelectorAll('[data-image]')) input.onchange = () => this.image(input.dataset.image,input.files[0]);
     for (const button of root.querySelectorAll('[data-delete]')) button.onclick = () => { const kind = button.dataset.delete; delete this.draft.assets[kind];
+      if (kind === 'logo') delete this.draft.assets.dark_logo;
       if (this.draft.settings[kind + '_mode'] === 'upload') this.draft.settings[kind + '_mode'] = 'original';
       this.render(); };
-    for (const button of root.querySelectorAll('[data-jump]')) button.onclick = () => root.getElementById('section-' + button.dataset.jump).scrollIntoView({block:'start'});
     for (const key of ['language','theme']) root.getElementById(key).onchange = event => {
       this.prefs[key] = event.target.value;
       try { localStorage.setItem(this.prefKey,JSON.stringify(this.prefs)); } catch { /* optional storage */ }

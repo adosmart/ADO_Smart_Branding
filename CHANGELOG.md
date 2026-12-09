@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-09
+
+- Simplify the manager into four cards with a branded header and no jump menu.
+- Use theme-aware ADO logo and favicon defaults; sidebar custom text takes precedence.
+- Retire Overview branding, restoring Home Assistant's labels and icons.
+- Deliver the branded loading logo in the first HTML response before JavaScript.
+
 ## 0.2.0 — 2026-12-09
 
 - Group settings by display location with previews next to their controls.
