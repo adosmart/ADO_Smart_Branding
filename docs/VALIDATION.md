@@ -64,3 +64,7 @@ The blue square is a synthetic test logo, not a company logo design. Welcome tex
 | Remote HACS install/update | Package/layout prepared; actual HACS download/update not yet exercised |
 
 No report of "all platforms supported and tested" is implied. See repository CI and release pages for remote execution outcomes; local execution does not prove a GitHub workflow has run.
+
+## 0.2.0 validation
+
+Verified in Chromium on a disposable HA 2026.12.1 instance: ADO's sidebar label fits with its logo, the editor groups controls and previews by location, the real login page shows a transparent logo and a custom welcome message, standard sign-in succeeds, the real startup screen hides its footer, and HA's Marketplace image endpoint returns the bundled ADO PNG. The transient loading screen was held open by blocking the app's JavaScript in the screenshot session. Marketplace listing as seen by a remote client before installation was not verified.

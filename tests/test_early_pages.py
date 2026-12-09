@@ -1,0 +1,43 @@
+"""Regressions for v1 exports and the narrowly scoped early page bridge."""
+
+import json
+import re
+from html import unescape
+
+from custom_components.ado_smart_branding.const import ORIGINAL
+from custom_components.ado_smart_branding.early_pages import decorate
+from custom_components.ado_smart_branding.model import clean_settings
+
+
+def test_existing_settings_keep_brand_and_default_new_pages_to_stock():
+    legacy = {
+        key: ORIGINAL[key]
+        for key in ("brand_name", "tab_title", "overview_name", "overview_icon", "logo_size")
+    }
+    restored = clean_settings({**legacy, "brand_name": "Customer"})
+    assert restored["brand_name"] == "Customer"
+    assert restored["loading_logo_mode"] == restored["login_logo_mode"] == "original"
+
+
+def test_early_page_wrap_ignores_stock_and_unrecognized_documents():
+    launch = '<head></head><div id="ha-launch-screen"></div>'
+    assert decorate(launch, "loading", {"settings": ORIGINAL, "assets": {}}) == launch
+    settings = {**ORIGINAL, "loading_footer_mode": "hidden"}
+    assert (
+        decorate("<head></head>", "loading", {"settings": settings, "assets": {}})
+        == "<head></head>"
+    )
+    result = decorate(launch, "loading", {"settings": settings, "assets": {}})
+    assert "early.js?" in result and "&quot;hidden&quot;" in result
+
+
+def test_welcome_text_is_data_in_html():
+    welcome = 'Hi "><script>customer</script>'
+    result = decorate(
+        "<head></head><ha-authorize></ha-authorize>",
+        "login",
+        {"settings": {**ORIGINAL, "login_welcome": welcome}, "assets": {}},
+    )
+    assert "<script>customer" not in result
+    payload = re.search(r'data-ado="([^"]*)"', result)
+    assert json.loads(unescape(payload[1]))["text"] == welcome

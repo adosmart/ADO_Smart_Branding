@@ -4,7 +4,7 @@
 
 A small local Home Assistant custom integration for company branding. Default brand: **ADO Smart System**. Domain: `ado_smart_branding`. The frontend bundle is included; end users do not compile anything.
 
-Version **0.1.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
+Version **0.2.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 2026.12.1 / Frontend 20261125.5**. See [validation evidence and platform limits](docs/VALIDATION.md).
 
 ## Features
 
@@ -16,7 +16,7 @@ Version **0.1.0**, minimum HA **2026.12**. Tested on Linux x86-64 with **Core 20
 - English, Simplified Chinese and Hong Kong Traditional Chinese, following the HA user language by default. Page appearance follows HA or can use light, dark or system mode.
 - Page language and appearance are stored per administrator account in the current browser; they never change HA user preferences.
 
-Only authenticated web pages are branded. Login, launch screens, welcome messages and PWA manifests are untouched. The same mechanism is intended for Companion embedded webviews, but **iOS/Android devices have not been tested**. Native app names and launcher icons cannot be changed. The sidebar brand is naturally hidden when the mobile sidebar is closed.
+Choose the stock, transparent ADO or uploaded logo independently for the loading and sign-in screens. The loading footer can be kept, hidden or customized, and the sign-in welcome message can be edited. Refresh the page after saving. The same mechanism is intended for Companion embedded webviews, but **iOS/Android devices have not been tested**. Native app names and launcher icons cannot be changed. The sidebar brand is naturally hidden when the mobile sidebar is closed.
 
 ## Installation
 
@@ -47,9 +47,9 @@ An already-open browser or Companion webview may cache its favicon; refresh if n
 
 ## Portable project branding
 
-**Export saved package** downloads `ado-smart-branding.json`, containing only branding fields and the three image resources. It excludes account information, passwords, tokens, devices, entities, instance addresses and administrator page preferences. Do not use private images: sanitized brand image endpoints are publicly readable on the local HA instance.
+**Export saved package** downloads `ado-smart-branding.json`, containing only branding fields and uploaded images. It excludes account information, passwords, tokens, devices, entities, instance addresses and administrator page preferences. Do not use private images: sanitized brand image endpoints are publicly readable on the local HA instance.
 
-On another instance, import the package, inspect the preview and save. Maximum package size is 9 MiB. Unknown fields, unsupported versions and unsafe images are rejected without changing saved branding. Export includes saved state, never the unsaved draft.
+On another instance, import the package, inspect the preview and save. Maximum package size is 15 MiB. Unknown fields, unsupported versions and unsafe images are rejected without changing saved branding. Export includes saved state, never the unsaved draft.
 
 ## Storage, updates and removal
 
@@ -77,4 +77,4 @@ Browser tests use `/usr/bin/chromium`, overridden by `CHROMIUM_PATH`. `frontend/
 
 CI runs Python and Chromium tests, verifies the committed bundle and builds the ZIP. Confirm the target repository and permissions before pushing or releasing. Manually dispatch **Prepare draft release** with a tag matching manifest.json; it creates a draft only. A responsible reviewer publishes it. Configure approvers on the GitHub `release` environment if desired. HACS installs the custom_components directory from source without a frontend build.
 
-Local archive: `dist/ado-smart-branding-0.1.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.
+Local archive: `dist/ado-smart-branding-0.2.0.zip`. MIT licensed. [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding) was studied as a reference; this is an independent implementation.

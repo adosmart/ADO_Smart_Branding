@@ -1,10 +1,11 @@
-"""Local branding with supported frontend registration, no HTTP/core patching."""
+"""Local branding with supported frontend registration, with an isolated early-page adapter."""
 
 from __future__ import annotations
 
 import asyncio
 import base64
 import json
+import logging
 import uuid
 from copy import deepcopy
 from pathlib import Path
@@ -18,8 +19,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
 from .const import ASSETS, BASE, DEFAULTS, DOMAIN, EVENT, MAX_BODY, PANEL, VERSION
+from .early_pages import install as install_early_pages
 from .model import InvalidBranding, clean_bundle, image_id
 
+_LOGGER = logging.getLogger(__name__)
 MODULE = f"{BASE}/frontend/branding.js?v={VERSION}"
 
 
@@ -73,13 +76,13 @@ class ConfigView(HomeAssistantView):
         if not manager.active:
             return self.json_message("Integration is not loaded", 409)
         if request.content_length and request.content_length > MAX_BODY:
-            return self.json_message("Package exceeds 9 MiB", 413)
+            return self.json_message("Package exceeds 15 MiB", 413)
         try:
             body = bytearray()
             async for chunk in request.content.iter_chunked(65536):
                 body.extend(chunk)
                 if len(body) > MAX_BODY:
-                    return self.json_message("Package exceeds 9 MiB", 413)
+                    return self.json_message("Package exceeds 15 MiB", 413)
             payload = json.loads(body)
             if not isinstance(payload, dict) or set(payload) != {"revision", "bundle"}:
                 raise InvalidBranding("Invalid save request")
@@ -163,11 +166,19 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     manager = BrandingManager(hass)
     hass.data[DOMAIN] = manager
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(f"{BASE}/frontend", str(Path(__file__).parent / "frontend"), False)]
+        [
+            StaticPathConfig(f"{BASE}/{directory}", str(Path(__file__).parent / directory), False)
+            for directory in ("frontend", "brand")
+        ]
     )
     for view in (ConfigView, ExportView, ImageView):
         hass.http.register_view(view(manager))
     websocket_api.async_register_command(hass, ws_subscribe)
+    try:
+        install_early_pages(hass, manager)
+    except Exception:
+        # The authenticated branding panel does not depend on the early-page bridge.
+        _LOGGER.warning("Early-page branding unavailable", exc_info=True)
     return True
 
 

@@ -4,7 +4,7 @@
 
 輕量、本地運作的 Home Assistant 企業品牌整合。預設品牌 **ADO Smart System**，Domain：`ado_smart_branding`。隨附已建置的前端，安裝時無須 Node.js 或自行編譯。
 
-目前版本 **0.1.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
+目前版本 **0.2.0**，最低 HA **2026.12**。已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 測試實例驗證。其他平台的測試狀態見 [驗證記錄](docs/VALIDATION.md)。
 
 ## 功能
 
@@ -16,7 +16,7 @@
 - 香港繁體中文、簡體中文、英文；預設跟隨 HA 使用者語言。頁面主題可跟隨 HA、淺色、深色或系統。
 - 頁面語言及主題只儲存在目前瀏覽器、目前管理員帳戶下，不更改 HA 使用者設定。
 
-僅修改登入後的網頁顯示，不修改登入、載入畫面、歡迎文字或 PWA manifest。Companion 內部網頁使用相同機制，但 **iOS/Android 真機尚未驗證**；不能修改原生應用程式名稱及手機主畫面圖示。流動版側邊欄關閉時不顯示品牌，沿用 HA 原有版面。
+載入頁及登入頁可分別選用 HA 原有樣式、透明 ADO 標誌或自訂圖片。載入頁底部可保留、隱藏或自訂，登入頁歡迎語亦可編輯。儲存後重新整理網頁查看效果。Companion 內部網頁使用相同機制，但 **iOS/Android 真機尚未驗證**；不能修改原生應用程式名稱及手機主畫面圖示。流動版側邊欄關閉時不顯示品牌，沿用 HA 原有版面。
 
 ## 安裝
 
@@ -47,9 +47,9 @@ HA OS、Container、Green 使用相同 custom integration 目錄結構，使用 
 
 ## 客戶項目匯入／匯出
 
-**匯出已儲存設定**下載 `ado-smart-branding.json`，包含品牌欄位及三張圖片，不包含帳戶、密碼、令牌、裝置、實體、實例網址或管理頁面的個人偏好。品牌圖片由本地公開唯讀端點提供，請勿上載私密圖片。
+**匯出已儲存設定**下載 `ado-smart-branding.json`，包含品牌欄位及已上載的圖片，不包含帳戶、密碼、令牌、裝置、實體、實例網址或管理頁面的個人偏好。品牌圖片由本地公開唯讀端點提供，請勿上載私密圖片。
 
-在另一實例匯入套件，預覽後儲存。套件最多 9 MiB。未知欄位、不支援版本及不安全圖片會被拒絕，不更改已儲存設定。匯出不包含未儲存草稿。
+在另一實例匯入套件，預覽後儲存。套件最多 15 MiB。未知欄位、不支援版本及不安全圖片會被拒絕，不更改已儲存設定。匯出不包含未儲存草稿。
 
 ## 儲存、更新及移除
 
@@ -77,4 +77,4 @@ python scripts/package.py
 
 GitHub Actions 執行 Python、Chromium 測試，檢查建置產物一致性並建立 ZIP。推送及正式發佈前先確認目標儲存庫和權限，再手動執行 **Prepare draft release**，標籤必須符合 manifest 版本；流程只建立草稿 Release，由負責人審核後發佈。建議為 GitHub `release` environment 設定審核人。HACS 從 custom_components 目錄安裝，客戶無須建置前端。
 
-本地安裝包：`dist/ado-smart-branding-0.1.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。
+本地安裝包：`dist/ado-smart-branding-0.2.0.zip`。MIT 授權。參考研究來自 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本項目為獨立實作。

@@ -103,17 +103,24 @@ export class BrandingAdapter {
         const sidebar = root.host?.localName === 'ha-sidebar';
         if (sidebar) {
           const title = root.querySelector('.title');
-          this.text(title, s.brand_name);
           const src = (dark && a.dark_logo) || a.logo;
-          if (src && title) {
-            const img = this.add(this.doc.createElement('img'));
-            img.src = src; img.alt = ''; img.dataset.adoLogo = '';
-            img.style.cssText = `width:${s.logo_size}px;height:${s.logo_size}px;object-fit:contain;flex-shrink:0;margin-inline-end:8px;vertical-align:middle`;
-            // Keep the menu button and fixed toolbar height intact.
-            title.prepend(img);
+          const name = title && [...title.childNodes].find(node => node.nodeType === 3 && node.textContent.trim());
+          if (name && (src || s.brand_name)) {
+            const label = this.add(this.doc.createElement('span'));
+            label.textContent = s.brand_name || name.textContent.trim();
+            label.title = label.textContent;
+            label.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.85em';
+            this.property(name, 'textContent', '');
+            title.append(label);
             const style = this.add(this.doc.createElement('style'));
-            style.textContent = '.title{display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis}';
+            style.textContent = '.menu .title{display:flex;align-items:center;gap:8px;overflow:hidden;box-sizing:border-box;padding-inline-end:12px}.menu>ha-icon-button{flex-shrink:0}';
             root.append(style);
+            if (src) {
+              const img = this.add(this.doc.createElement('img'));
+              img.src = src; img.alt = ''; img.dataset.adoLogo = '';
+              img.style.cssText = `width:${s.logo_size}px;height:${s.logo_size}px;object-fit:contain;flex:none`;
+              title.prepend(img);
+            }
           }
           for (const path of [hass?.panels?.home ? 'home' : 'lovelace']) {
             if (!hass?.panels?.[path]) continue;

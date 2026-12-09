@@ -20,10 +20,19 @@ class InvalidBranding(ValueError):
 
 def clean_settings(raw: object) -> dict:
     """Reject unknown fields, URLs, wrong types and out-of-range values."""
-    if not isinstance(raw, dict) or set(raw) != set(ORIGINAL):
+    legacy = {"brand_name", "tab_title", "overview_name", "overview_icon", "logo_size"}
+    if not isinstance(raw, dict) or not legacy <= raw.keys() <= ORIGINAL.keys():
         raise InvalidBranding("Invalid settings fields")
+    raw = {**ORIGINAL, **raw}
     result = {}
-    for key in ("brand_name", "tab_title", "overview_name", "overview_icon"):
+    for key in (
+        "brand_name",
+        "tab_title",
+        "overview_name",
+        "overview_icon",
+        "loading_footer_text",
+        "login_welcome",
+    ):
         value = raw[key]
         if not isinstance(value, str) or len(value) > 80 or any(ord(c) < 32 for c in value):
             raise InvalidBranding(f"Invalid {key}")
@@ -32,6 +41,14 @@ def clean_settings(raw: object) -> dict:
         r"mdi:[a-z0-9-]{1,64}", result["overview_icon"]
     ):
         raise InvalidBranding("Use an mdi: icon name")
+    for key, options in {
+        "loading_logo_mode": ("original", "ado", "upload"),
+        "login_logo_mode": ("original", "ado", "upload"),
+        "loading_footer_mode": ("original", "hidden", "custom"),
+    }.items():
+        if raw[key] not in options:
+            raise InvalidBranding(f"Invalid {key}")
+        result[key] = raw[key]
     size = raw["logo_size"]
     if type(size) is not int or not 16 <= size <= 40:
         raise InvalidBranding("Logo size must be 16–40 px")
@@ -86,7 +103,7 @@ def clean_image(encoded: object) -> tuple[str, bytes]:
 
 
 def clean_bundle(raw: object) -> dict:
-    """A small JSON package includes only branding and the three local images."""
+    """A small JSON package includes only branding and the local images."""
     if not isinstance(raw, dict) or set(raw) != {"format", "version", "settings", "assets"}:
         raise InvalidBranding("Invalid package fields")
     if (

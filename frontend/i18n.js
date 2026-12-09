@@ -9,7 +9,7 @@ const en = {
   notice:'Preview is local until saved. Page language and appearance affect only your account in this browser. Companion native app names and launcher icons are unchanged.',
   resetConfirm:'Restore all original Home Assistant branding? This applies immediately.',
   importHint:'Package imported into the preview. Save settings to apply.', error:'Operation failed. Check the file, connection and administrator permissions.',
-  invalid:'Invalid package or image. Use a version 1 ADO branding JSON package (max 9 MiB) and supported raster images.',
+  invalid:'Invalid package or image. Use a version 1 ADO branding JSON package (max 15 MiB) and supported raster images.',
   conflict:'Another administrator saved a change. Cancel changes to reload the latest settings before saving.',
   admin:'Administrator access required.', loading:'Loading…', dirty:'Unsaved changes', unchanged:'All changes saved', overview:'Overview', browser:'Browser tab', menu:'Open sidebar', defaults:'Use ADO defaults',
 };
@@ -23,7 +23,7 @@ const zhHans = {
   hint:'支持 PNG、JPEG、WebP，每张最多 2 MiB，不支持动画。图片保存在本地，并移除元数据。文字留空可恢复 Home Assistant 原始显示。',
   notice:'保存前仅在此处预览。语言和主题仅影响当前账号在此浏览器的管理页面。不会更改 Companion 原生应用名称和手机桌面图标。',
   resetConfirm:'恢复所有 Home Assistant 原始品牌？确认后立即生效。',
-  importHint:'配置已导入预览，保存设置后生效。', error:'操作失败，请检查文件、连接和管理员权限。', invalid:'配置包或图片无效。请使用版本 1 的 ADO 品牌 JSON 配置包（最多 9 MiB）及支持的图片格式。',
+  importHint:'配置已导入预览，保存设置后生效。', error:'操作失败，请检查文件、连接和管理员权限。', invalid:'配置包或图片无效。请使用版本 1 的 ADO 品牌 JSON 配置包（最多 15 MiB）及支持的图片格式。',
   conflict:'其他管理员已保存更改。请取消修改，重新载入最新设置后再保存。',
   admin:'需要管理员权限。', loading:'正在加载…', dirty:'有未保存的修改', unchanged:'已保存所有修改', overview:'概览', browser:'浏览器标签页', menu:'打开侧边栏', defaults:'使用 ADO 默认品牌',
 };
@@ -37,7 +37,7 @@ const zhHK = {
   hint:'支援 PNG、JPEG、WebP，每張最多 2 MiB，不支援動畫。圖片儲存在本地，並移除中繼資料。文字留空可還原 Home Assistant 原有顯示。',
   notice:'儲存前僅在此處預覽。語言及主題只影響目前帳戶在此瀏覽器的管理頁面。不會更改 Companion 原生應用程式名稱及手機主畫面圖示。',
   resetConfirm:'還原所有 Home Assistant 原有品牌？確認後即時生效。',
-  importHint:'設定已匯入預覽，儲存設定後生效。', error:'操作失敗，請檢查檔案、連線及管理員權限。', invalid:'設定套件或圖片無效。請使用版本 1 的 ADO 品牌 JSON 設定套件（最多 9 MiB）及支援的圖片格式。',
+  importHint:'設定已匯入預覽，儲存設定後生效。', error:'操作失敗，請檢查檔案、連線及管理員權限。', invalid:'設定套件或圖片無效。請使用版本 1 的 ADO 品牌 JSON 設定套件（最多 15 MiB）及支援的圖片格式。',
   conflict:'其他管理員已儲存變更。請取消修改，重新載入最新設定後再儲存。',
   admin:'需要管理員權限。', loading:'載入中…', dirty:'有尚未儲存的修改', unchanged:'已儲存所有修改', overview:'總覽', browser:'瀏覽器分頁', menu:'開啟側邊欄', defaults:'使用 ADO 預設品牌',
 };
@@ -47,3 +47,31 @@ export function resolveLanguage(value) {
   if (/^zh/i.test(value || '')) return 'zh-Hans';
   return 'en';
 }
+
+Object.assign(en, {
+  sidebar:'Sidebar', loadingPage:'Loading screen', loginPage:'Sign-in page', changes:'Changes',
+  loading_logo_mode:'Loading logo', login_logo_mode:'Sign-in logo', loading_logo:'Custom loading logo',
+  login_logo:'Custom sign-in logo', loading_footer_mode:'Loading screen footer',
+  loading_footer_text:'Custom footer text', login_welcome:'Welcome message', welcome:'Welcome home!',
+  original:'Home Assistant original', ado:'ADO (transparent)', uploaded:'Custom image', upload:'Upload / replace',
+  hidden:'Hide', custom:'Custom text', noImage:'No custom image',
+  refresh:'Reload the page to see loading and sign-in changes. Use a transparent PNG for a logo without a background.',
+});
+Object.assign(zhHans, {
+  sidebar:'侧边栏', loadingPage:'加载页', loginPage:'登录页', changes:'应用更改',
+  loading_logo_mode:'加载页标志来源', login_logo_mode:'登录页标志来源', loading_logo:'自定义加载页标志',
+  login_logo:'自定义登录页标志', loading_footer_mode:'加载页底部文字',
+  loading_footer_text:'自定义底部文字', login_welcome:'欢迎语', welcome:'欢迎回家！',
+  original:'Home Assistant 原样', ado:'ADO 透明标志', uploaded:'自定义图片', upload:'上传／替换',
+  hidden:'隐藏', custom:'自定义文字', noImage:'未上传图片',
+  refresh:'刷新网页后可看到加载页及登录页的更改。上传透明 PNG 可保留镂空效果。',
+});
+Object.assign(zhHK, {
+  sidebar:'側邊欄', loadingPage:'載入頁', loginPage:'登入頁', changes:'套用變更',
+  loading_logo_mode:'載入頁標誌來源', login_logo_mode:'登入頁標誌來源', loading_logo:'自訂載入頁標誌',
+  login_logo:'自訂登入頁標誌', loading_footer_mode:'載入頁底部文字',
+  loading_footer_text:'自訂底部文字', login_welcome:'歡迎語', welcome:'歡迎回家！',
+  original:'Home Assistant 原有樣式', ado:'ADO 透明標誌', uploaded:'自訂圖片', upload:'上載／更換',
+  hidden:'隱藏', custom:'自訂文字', noImage:'未上載圖片',
+  refresh:'重新整理網頁後可看到載入頁及登入頁的變更。上載透明 PNG 可保留鏤空效果。',
+});

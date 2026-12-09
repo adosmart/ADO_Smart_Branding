@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-09
+
+- Group settings by display location with previews next to their controls.
+- Align sidebar artwork and text and fit long names within the sidebar.
+- Add transparent ADO and uploaded logos, loading footer controls, and a sign-in welcome message.
+- Include light and dark Marketplace brand assets derived from ADO Smart Connect.
+
 ## 0.1.0 — 2026-12-09
 
 - Initial independent local branding integration and administrator panel.

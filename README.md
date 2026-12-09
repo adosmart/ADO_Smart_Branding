@@ -4,7 +4,7 @@
 
 轻量、本地运行的 Home Assistant 企业品牌集成。默认品牌 **ADO Smart System**，Domain：`ado_smart_branding`。自带已构建前端，安装者无需 Node.js 或编译。
 
-当前版本 **0.1.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
+当前版本 **0.2.0**。支持基线 HA **2026.12+**，已在 **Core 2026.12.1 / Frontend 20261125.5** 的 Linux x86-64 测试实例中验证。其他平台的测试状态见 [验证记录](docs/VALIDATION.md)。
 
 ## 功能
 
@@ -16,7 +16,7 @@
 - 简体中文、香港繁体中文、英文；默认跟随 HA 用户语言。管理页面主题默认跟随 HA，也可选浅色、深色或系统。
 - 页面语言／主题仅保存在当前浏览器、当前管理员账号下，不更改任何 HA 用户设置。
 
-只修改认证后的网页显示，不修改登录、加载画面、欢迎文字或 PWA manifest。Companion 内部网页可使用同一前端机制，但 **iOS/Android 真机尚未验证**；不修改原生应用名称、手机主屏幕图标。移动端侧边栏关闭时品牌也随之隐藏，这是 HA 原有布局。
+加载页和登录页可单独选择 HA 原样、透明 ADO 标志或上传图片。加载页底部支持保留、隐藏和自定义，登录页欢迎语可编辑。保存后刷新网页可查看效果。Companion 内部网页可使用同一前端机制，但 **iOS/Android 真机尚未验证**；不修改原生应用名称、手机主屏幕图标。移动端侧边栏关闭时品牌也随之隐藏，这是 HA 原有布局。
 
 ## 安装
 
@@ -47,9 +47,9 @@ HA OS、Container、Green 使用相同的 custom integration 布局；Python 和
 
 ## 客户项目导入／导出
 
-**导出已保存配置**下载 `ado-smart-branding.json`，含品牌字段和三张图片；不含管理页面个人偏好、HA 账号、密码、令牌、实体、设备或实例地址。上传图片仍应避免含有私密内容；品牌图片通过本地公开只读图片端点提供。
+**导出已保存配置**下载 `ado-smart-branding.json`，含品牌字段和已上传的图片；不含管理页面个人偏好、HA 账号、密码、令牌、实体、设备或实例地址。上传图片仍应避免含有私密内容；品牌图片通过本地公开只读图片端点提供。
 
-另一实例选择 **导入品牌配置**，预览后保存。最大包大小 9 MiB。未知字段、未知版本、非法图片会被拒绝，现有已保存配置保持不变。导出只包含已经保存的配置，不包括草稿。
+另一实例选择 **导入品牌配置**，预览后保存。最大包大小 15 MiB。未知字段、未知版本、非法图片会被拒绝，现有已保存配置保持不变。导出只包含已经保存的配置，不包括草稿。
 
 ## 存储、更新与卸载
 
@@ -77,4 +77,4 @@ python scripts/package.py
 
 GitHub Actions 运行 Python 与 Chromium 测试、校验构建产物一致性并生成安装 ZIP。正式发布前先确认目标仓库和权限，再手动运行 **Prepare draft release**（标签须匹配 manifest 版本）；流程只创建草稿 Release，审核后由负责人发布。建议为 GitHub `release` environment 配置审核人。HACS 从仓库的 custom_components 目录安装；无需在客户环境构建。
 
-本地安装包位于 `dist/ado-smart-branding-0.1.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
+本地安装包位于 `dist/ado-smart-branding-0.2.0.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
