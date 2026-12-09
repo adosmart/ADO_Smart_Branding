@@ -10,14 +10,14 @@ permissions:
   contents: write
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
@@ -35,7 +35,19 @@ jobs:
       - run: ruff check custom_components tests scripts && python -m pytest -q
       - run: npm ci && npm run check && npm run build
       - run: git diff --exit-code -- custom_components/ado_smart_branding/frontend/branding.js
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install supported browser engines
+        run: |
+          if npx playwright install --with-deps chromium firefox webkit > /tmp/ado-browser-install.log 2>&1; then
+            tail -n 10 /tmp/ado-browser-install.log
+          else
+            python - <<'PYERROR'
+          from pathlib import Path
+          lines=Path('/tmp/ado-browser-install.log').read_text(errors='replace').splitlines()[-25:]
+          detail='\n'.join(lines).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print('::error title=Browser installation failed::'+detail)
+          PYERROR
+            exit 1
+          fi
       - run: CROSS_BROWSER=1 CHROMIUM_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())") npm test
       - run: python scripts/package.py
       - name: Create draft only
