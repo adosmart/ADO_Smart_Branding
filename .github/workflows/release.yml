@@ -42,4 +42,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: gh release create "$RELEASE_TAG" dist/*.zip --draft --title "ADO Smart Branding $RELEASE_TAG" --notes-file CHANGELOG.md --target "$GITHUB_SHA"
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' > /tmp/ado-release-draft 2>/dev/null; then
+            test "$(cat /tmp/ado-release-draft)" = true
+            gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA"
+            gh release upload "$RELEASE_TAG" dist/*.zip --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/*.zip --draft --title "ADO Smart Branding $RELEASE_TAG" --notes-file CHANGELOG.md --target "$GITHUB_SHA"
+          fi
