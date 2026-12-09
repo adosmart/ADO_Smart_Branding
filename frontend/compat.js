@@ -75,28 +75,6 @@ export class BrandingAdapter {
     }
     return result;
   }
-  connectAppIcons(dark) {
-    // Supervisor app PNGs have no theme variant. Adapt only Connect icons,
-    // only on HA configuration pages, without touching cards or other apps.
-    const path = this.doc.location?.pathname || '';
-    if (!/^\/(?:config\/apps?(?:\/|$)|hassio(?:\/|$))/.test(path)) return;
-    const roots = [this.doc];
-    let visited = 0;
-    const image = '/ado_smart_branding/brand/' + (dark ? 'dark_' : '') + 'icon.png';
-    for (let i = 0; i < roots.length && i < 80; i++) {
-      for (const el of roots[i].querySelectorAll('*')) {
-        if (++visited > 12000) return;
-        if (el.shadowRoot && !roots.includes(el.shadowRoot)) roots.push(el.shadowRoot);
-        if (el.localName !== 'img') continue;
-        let source;
-        try { source = new URL(el.getAttribute('src') || '', this.doc.baseURI).pathname; }
-        catch { continue; }
-        if (/\/(?:addons|apps)\/[^/]*_ado_smart_connect\/(?:icon|logo)$/.test(source)) {
-          this.attribute(el, 'src', image);
-        }
-      }
-    }
-  }
   add(node) { this.inserted.add(node); return node; }
   apply() {
     try {
@@ -108,7 +86,6 @@ export class BrandingAdapter {
       const ha = this.doc.querySelector('home-assistant');
       const hass = ha?.hass;
       const dark = hass?.themes?.darkMode ?? matchMedia('(prefers-color-scheme: dark)').matches;
-      this.connectAppIcons(dark);
       const stock = s.surface_branding === 'original';
       const brand = '/ado_smart_branding/brand/' + (dark ? 'dark_' : '');
       const favicon = a.favicon || (!stock && brand + 'icon.png');

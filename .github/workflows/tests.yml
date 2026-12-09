@@ -43,23 +43,3 @@ jobs:
         with:
           name: ado-smart-branding
           path: dist/*.zip
-
-  publish:
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release ')
-    runs-on: ubuntu-24.04
-    environment: release
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v6
-        with:
-          name: ado-smart-branding
-          path: dist
-      - name: Publish tested release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(python3 -c "import json; print(json.load(open('custom_components/ado_smart_branding/manifest.json'))['version'])")
-          gh release create "v$version" dist/*.zip --target "$GITHUB_SHA" --title "ADO Smart Branding $version" --notes-file CHANGELOG.md

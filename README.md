@@ -77,7 +77,3 @@ python scripts/package.py
 GitHub Actions 运行 Python 与 Chromium 测试、校验构建产物一致性并生成安装 ZIP。正式发布前先确认目标仓库和权限，再手动运行 **Prepare draft release**（标签须匹配 manifest 版本）；流程只创建草稿 Release，审核后由负责人发布。建议为 GitHub `release` environment 配置审核人。HACS 从仓库的 custom_components 目录安装；无需在客户环境构建。
 
 本地安装包位于 `dist/ado-smart-branding-1.0.1.zip`。MIT 许可证。参考研究来自 MIT 项目 [ha-custom-branding](https://github.com/DELACROZ/ha-custom-branding)，本项目独立实现。
-
-### ADO Smart Connect 图标
-
-从 0.3.1 起，启用品牌管理后，HA 应用信息页与应用列表中的 ADO Smart Connect 图标会使用透明 ADO 标志，并跟随 HA 深浅模式切换。此适配只在配置页面处理 Connect 的原生图标，不改变其他应用图标。配合 Connect 1.0.3，可统一其 Web 页眉与原生应用图标。
