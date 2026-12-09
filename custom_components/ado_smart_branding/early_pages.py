@@ -20,6 +20,17 @@ def decorate(body: str, page: str, config: dict) -> str:
         return body
     settings = config["settings"]
     assets = config["assets"]
+    favicon = assets.get("favicon")
+    if not favicon and settings["surface_branding"] == "ado":
+        favicon = f"{BASE}/brand/icon.png?v={VERSION}"
+    if favicon:
+        body = re.sub(
+            r'<link\s+rel="icon"\s+href="/static/icons/favicon\.ico"\s*/?>',
+            f'<link rel="icon" type="image/png" href="{escape(favicon, quote=True)}" '
+            "data-ado-initial-icon>",
+            body,
+            count=1,
+        )
     mode = settings[f"{page}_logo_mode"]
     logo = assets.get(f"{page}_logo", "") if mode == "upload" else mode
     if logo not in ("", "original"):

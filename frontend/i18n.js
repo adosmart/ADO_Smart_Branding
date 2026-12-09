@@ -4,7 +4,7 @@ const en = {
   logo:'Light mode logo', dark_logo:'Dark mode logo (optional)', favicon:'Browser favicon',
   save:'Save settings', cancel:'Cancel changes', reset:'Restore Home Assistant', fieldReset:'Restore original', remove:'Delete', upload:'Upload / replace',
   import:'Import package', export:'Export saved package', language:'Page language', theme:'Page appearance', auto:'Follow Home Assistant', light:'Light', dark:'Dark', system:'Follow system',
-  saved:'Saved. Branding updates automatically; refresh this page if an open browser or Companion webview still shows cached content.',
+  saved:'Saved. Refresh the page if you still see the previous branding.',
   hint:'PNG, JPEG or WebP, up to 2 MiB each; no animation. Images are stored locally with metadata removed. Blank text restores the Home Assistant original.',
   notice:'Preview is local until saved. Page language and appearance affect only your account in this browser. Companion native app names and launcher icons are unchanged.',
   resetConfirm:'Restore all original Home Assistant branding? This applies immediately.',
@@ -19,7 +19,7 @@ const zhHans = {
   logo:'浅色模式 Logo', dark_logo:'深色模式 Logo（可选）', favicon:'浏览器标签页图标',
   save:'保存设置', cancel:'取消修改', reset:'恢复 Home Assistant 原始品牌', fieldReset:'恢复原始设置', remove:'删除', upload:'上传／替换',
   import:'导入品牌配置', export:'导出已保存配置', language:'管理页面语言', theme:'管理页面主题', auto:'跟随 Home Assistant', light:'浅色', dark:'深色', system:'跟随系统',
-  saved:'已保存。品牌效果会自动更新；如已打开的浏览器或 Companion 网页仍显示缓存内容，请刷新页面。',
+  saved:'已保存。如果仍显示旧品牌，请刷新页面。',
   hint:'支持 PNG、JPEG、WebP，每张最多 2 MiB，不支持动画。图片保存在本地，并移除元数据。文字留空可恢复 Home Assistant 原始显示。',
   notice:'保存前仅在此处预览。语言和主题仅影响当前账号在此浏览器的管理页面。不会更改 Companion 原生应用名称和手机桌面图标。',
   resetConfirm:'恢复所有 Home Assistant 原始品牌？确认后立即生效。',
@@ -33,7 +33,7 @@ const zhHK = {
   logo:'淺色模式 Logo', dark_logo:'深色模式 Logo（選填）', favicon:'瀏覽器分頁圖示',
   save:'儲存設定', cancel:'取消修改', reset:'還原 Home Assistant 原有品牌', fieldReset:'還原原有設定', remove:'刪除', upload:'上載／更換',
   import:'匯入品牌設定', export:'匯出已儲存設定', language:'管理頁面語言', theme:'管理頁面主題', auto:'跟隨 Home Assistant', light:'淺色', dark:'深色', system:'跟隨系統',
-  saved:'已儲存。品牌效果會自動更新；如已開啟的瀏覽器或 Companion 網頁仍顯示快取內容，請重新整理頁面。',
+  saved:'已儲存。如仍顯示舊品牌，請重新整理頁面。',
   hint:'支援 PNG、JPEG、WebP，每張最多 2 MiB，不支援動畫。圖片儲存在本地，並移除中繼資料。文字留空可還原 Home Assistant 原有顯示。',
   notice:'儲存前僅在此處預覽。語言及主題只影響目前帳戶在此瀏覽器的管理頁面。不會更改 Companion 原生應用程式名稱及手機主畫面圖示。',
   resetConfirm:'還原所有 Home Assistant 原有品牌？確認後即時生效。',
@@ -79,3 +79,7 @@ Object.assign(zhHK, {
 Object.assign(en, {logo:'Sidebar logo', more:'More options', brandPlaceholder:'Leave blank to show the ADO logo'});
 Object.assign(zhHans, {logo:'侧边栏标志', more:'更多选项', brandPlaceholder:'留空显示 ADO 标志'});
 Object.assign(zhHK, {logo:'側邊欄標誌', more:'更多選項', brandPlaceholder:'留空顯示 ADO 標誌'});
+
+Object.assign(en, {tabPlaceholder:'Leave blank to show ADO Smart System', stockTabPlaceholder:'Leave blank to keep the Home Assistant title'});
+Object.assign(zhHans, {tabPlaceholder:'留空显示 ADO Smart System', stockTabPlaceholder:'留空保留 Home Assistant 标题'});
+Object.assign(zhHK, {tabPlaceholder:'留空顯示 ADO Smart System', stockTabPlaceholder:'留空保留 Home Assistant 標題'});

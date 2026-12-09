@@ -14,7 +14,7 @@ export class BrandingAdapter {
     this.titleObserver = new MutationObserver(() => this.title());
     this.titleObserver.observe(doc.head, { childList: true, subtree: true, characterData: true });
   }
-  set(state) { this.state = state; this.apply(); }
+  set(state) { this.state = state; this.receivedState = true; this.apply(); }
   // Preserve Lit's marker comments: only modify text nodes, never innerHTML.
   text(element, value) {
     if (!element || !value) return;
@@ -39,22 +39,31 @@ export class BrandingAdapter {
     else prev.applied = value;
     if (node.getAttribute(key) !== value) node.setAttribute(key,value);
   }
-  restore() {
-    for (const [node, attrs] of this.attributes) for (const [key,val] of attrs) {
+  restore(keepIcons = false) {
+    const preserve = node => keepIcons && node.isConnected && node.matches?.('link[rel~="icon"]');
+    for (const [node, attrs] of this.attributes) {
+      if (preserve(node)) continue;
+      for (const [key,val] of attrs) {
       if (node.getAttribute(key) === val.applied) {
         if (val.original === null) node.removeAttribute(key); else node.setAttribute(key,val.original);
       }
+      }
+      this.attributes.delete(node);
     }
-    this.attributes.clear();
     for (const [node, props] of this.edits) {
       for (const [key, val] of props) if (node[key] === val.applied) node[key] = val.original;
     }
     this.edits.clear();
-    for (const node of this.inserted) node.remove();
-    this.inserted.clear();
+    for (const node of this.inserted) {
+      if (preserve(node)) continue;
+      node.remove();
+      this.inserted.delete(node);
+    }
   }
   title() {
-    const desired = this.state.active && this.state.settings?.tab_title;
+    const settings = this.state.settings;
+    const desired = this.state.active &&
+      (settings?.tab_title || (settings?.surface_branding !== 'original' && 'ADO Smart System'));
     if (this.doc.title !== this.lastTitle) this.originalTitle = this.doc.title;
     if (desired) {
       this.lastTitle = desired;
@@ -79,22 +88,29 @@ export class BrandingAdapter {
   apply() {
     try {
       // Restore before applying a new snapshot so independent resets work.
-      this.restore();
-      this.title();
-      if (!this.state.active) return;
-      const { settings: s, assets: a } = this.state;
       const ha = this.doc.querySelector('home-assistant');
-      const hass = ha?.hass;
-      const dark = hass?.themes?.darkMode ?? matchMedia('(prefers-color-scheme: dark)').matches;
-      const stock = s.surface_branding === 'original';
+      const dark = ha?.hass?.themes?.darkMode ?? matchMedia('(prefers-color-scheme: dark)').matches;
+      const {active, settings: s, assets: a} = this.state;
+      const stock = s?.surface_branding === 'original';
       const brand = '/ado_smart_branding/brand/' + (dark ? 'dark_' : '');
-      const favicon = a.favicon || (!stock && brand + 'icon.png');
+      const favicon = active && (a?.favicon || (!stock && brand + 'icon.png'));
+      // Repeated shell checks should not reset the tab icon and reapply it.
+      this.restore(Boolean(favicon && favicon === this.appliedFavicon));
+      this.appliedFavicon = favicon;
+      this.title();
+      if (this.receivedState && (!this.state.active || this.state.settings?.surface_branding === 'original')) {
+        for (const link of this.doc.head.querySelectorAll('link[data-ado-initial-icon]')) {
+          link.href = '/static/icons/favicon.ico';
+          link.type = 'image/x-icon';
+        }
+      }
+      if (!this.state.active) return;
       if (favicon) {
         for (const link of this.doc.head.querySelectorAll('link[rel~="icon"]')) {
           this.attribute(link, 'href', favicon);
           this.attribute(link, 'type', 'image/png');
-          // HA favicon sizes (ICO / SVG) do not describe this PNG.
-          this.attribute(link, 'sizes', 'any');
+          // Omit vector-only sizes metadata for raster favicons.
+          if (link.hasAttribute('sizes')) this.attribute(link, 'sizes', '');
         }
         if (!this.doc.head.querySelector('link[rel~="icon"]')) {
           const link = this.add(this.doc.createElement('link'));
@@ -136,5 +152,5 @@ export class BrandingAdapter {
       console.warn('ADO Smart Branding: display adapter skipped', err);
     }
   }
-  dispose() { this.state = { active: false }; this.restore(); this.title(); this.titleObserver.disconnect(); }
+  dispose() { this.set({active:false}); this.titleObserver.disconnect(); }
 }

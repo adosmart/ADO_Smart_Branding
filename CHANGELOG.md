@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 — 2026-12-09
+
+- Leave the title field empty by default and show ADO Smart System as the tab fallback.
+- Declare the PNG favicon in initial HTML and simplify the saved-message copy.
+
 ## 1.0.3 — 2026-12-09
 
 - Order appearance options as System, Dark, then Light.

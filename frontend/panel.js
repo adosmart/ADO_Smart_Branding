@@ -1,6 +1,6 @@
 import { messages, resolveLanguage } from './i18n.js';
 import { style, layout } from './style.js';
-const defaults = {brand_name:'', surface_branding:'ado', tab_title:'ADO Smart System', overview_name:'', overview_icon:'', logo_size:28,
+const defaults = {brand_name:'', surface_branding:'ado', tab_title:'', overview_name:'', overview_icon:'', logo_size:28,
   loading_logo_mode:'ado', loading_footer_mode:'hidden', loading_footer_text:'',
   login_logo_mode:'ado', login_welcome:'' };
 const original = {...defaults, brand_name:'', tab_title:'', surface_branding:'original', loading_logo_mode:'original', loading_footer_mode:'original', login_logo_mode:'original'};
@@ -147,7 +147,7 @@ export class BrandingPanel extends HTMLElement {
     img.src = (this.dark && this.assetSrc('dark_logo')) || this.assetSrc('logo') || this.assetSrc('dark_logo') || brand + 'logo.png';
     img.style.height = s.logo_size + 'px';
     put('preview-brand', s.brand_name.trim() || (stock ? 'Home Assistant' : ''));
-    put('preview-tab', s.tab_title || 'Home Assistant');
+    put('preview-tab', s.tab_title || (stock ? 'Home Assistant' : 'ADO Smart System'));
     const icon = root.getElementById('preview-favicon');
     icon.src = this.assetSrc('favicon') || (stock ? '/static/icons/favicon.ico' : brand + 'icon.png');
     root.getElementById('panel-logo').src = brand + 'logo.png';
@@ -165,6 +165,7 @@ export class BrandingPanel extends HTMLElement {
     footer.textContent = (s.loading_footer_mode === 'custom' && s.loading_footer_text) || 'Open Home Foundation';
     put('preview-login-welcome', s.login_welcome || this.t.welcome);
     root.getElementById('brand_name').placeholder = this.t.brandPlaceholder;
+    root.getElementById('tab_title').placeholder = stock ? this.t.stockTabPlaceholder : this.t.tabPlaceholder;
     root.querySelector('[data-delete="logo"]').disabled = this.busy || (!this.assetSrc('logo') && !this.assetSrc('dark_logo'));
     root.querySelector('#section-sidebar .asset').hidden = Boolean(s.brand_name.trim());
     root.getElementById('loading_footer_text').closest('.field').hidden = s.loading_footer_mode !== 'custom';

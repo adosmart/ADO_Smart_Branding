@@ -1,14 +1,14 @@
 """Constants; no customer or instance data is stored in portable bundles."""
 
 DOMAIN = "ado_smart_branding"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 PANEL = "ado-smart-branding"
 BASE = "/ado_smart_branding"
 EVENT = f"{DOMAIN}_updated"
 DEFAULTS = {
     "brand_name": "",
     "surface_branding": "ado",
-    "tab_title": "ADO Smart System",
+    "tab_title": "",
     "overview_name": "",
     "overview_icon": "",
     "logo_size": 28,

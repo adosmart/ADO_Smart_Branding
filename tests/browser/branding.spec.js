@@ -95,7 +95,8 @@ test('restore ADO defaults previews a hidden loading footer before saving', asyn
   await page.locator('details summary').click();
   await page.getByRole('button', {name:'Restore ADO Default Branding'}).click();
   await expect(page.locator('#brand_name')).toHaveValue('');
-  await expect(page.locator('#tab_title')).toHaveValue('ADO Smart System');
+  await expect(page.locator('#tab_title')).toHaveValue('')
+  await expect(page.locator('#preview-tab')).toHaveText('ADO Smart System');
   await expect(page.locator('#loading_footer_mode')).toHaveValue('hidden');
   await expect(page.locator('#preview-loading-footer')).toBeHidden();
   expect(await page.evaluate(()=>window.savedBundle)).toBeUndefined();

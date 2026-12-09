@@ -77,3 +77,14 @@ def test_branded_upgrade_hides_old_original_footer_but_keeps_custom_and_stock():
     custom = clean_settings({**old, "loading_footer_mode": "custom", "loading_footer_text": "ADO"})
     assert custom["loading_footer_mode"] == "custom"
     assert custom["loading_footer_text"] == "ADO"
+
+
+def test_ado_favicon_is_available_in_initial_loading_and_login_html():
+    settings = {**ORIGINAL, "surface_branding": "ado"}
+    head = '<head><link rel="icon" href="/static/icons/favicon.ico"></head>'
+    for page, marker in [("loading", '<div id="ha-launch-screen">'), ("login", "<ha-authorize>")]:
+        rendered = decorate(head + marker, page, {"settings": settings, "assets": {}})
+        assert 'type="image/png"' in rendered
+        assert 'href="/ado_smart_branding/brand/icon.png?v=' in rendered
+        assert "favicon.ico" not in rendered
+        assert "<script" not in rendered
