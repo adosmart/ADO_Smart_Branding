@@ -86,6 +86,8 @@ def test_ado_favicon_is_available_in_initial_loading_and_login_html():
         rendered = decorate(head + marker, page, {"settings": settings, "assets": {}})
         assert 'type="image/png"' in rendered
         assert 'href="/ado_smart_branding/brand/icon.png?v=' in rendered
+        assert 'href="/ado_smart_branding/brand/dark_icon.png?v=' in rendered
+        assert 'media="(prefers-color-scheme: dark)"' in rendered
         assert "favicon.ico" not in rendered
         assert "<script" not in rendered
 

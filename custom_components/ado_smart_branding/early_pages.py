@@ -34,13 +34,24 @@ def decorate(
                 1,
             )
     favicon = assets.get("favicon")
-    if not favicon and settings["surface_branding"] == "ado":
-        favicon = f"{BASE}/brand/icon.png?v={VERSION}"
     if favicon:
+        icon_links = (
+            f'<link rel="icon" type="image/png" href="{escape(favicon, quote=True)}" '
+            "data-ado-initial-icon>"
+        )
+    elif settings["surface_branding"] == "ado":
+        icon_links = (
+            f'<link rel="icon" type="image/png" href="{BASE}/brand/icon.png?v={VERSION}" '
+            'data-ado-initial-icon>'
+            f'<link rel="icon" type="image/png" href="{BASE}/brand/dark_icon.png?v={VERSION}" '
+            'media="(prefers-color-scheme: dark)" data-ado-initial-icon>'
+        )
+    else:
+        icon_links = ""
+    if icon_links:
         body = re.sub(
             r'<link\s+rel="icon"\s+href="/static/icons/favicon\.ico"\s*/?>',
-            f'<link rel="icon" type="image/png" href="{escape(favicon, quote=True)}" '
-            "data-ado-initial-icon>",
+            lambda _match: icon_links,
             body,
             count=1,
         )
