@@ -104,3 +104,24 @@ test('restore ADO defaults previews a hidden loading footer before saving', asyn
   await expect(page.locator('[role=status]')).toContainText('Saved.');
   expect(await page.evaluate(()=>window.savedBundle.settings.loading_footer_mode)).toBe('hidden');
 });
+
+test('sidebar keeps its logo node during reconciliation and theme changes', async ({page}) => {
+  await setup(page);
+  const result = await page.evaluate((settings) => {
+    adapter.set({active:true, settings, assets:{}});
+    const root = document.querySelector('home-assistant').shadowRoot
+      .querySelector('home-assistant-main').shadowRoot.querySelector('ha-sidebar').shadowRoot;
+    const title = root.querySelector('.title');
+    const logo = title.querySelector('img');
+    adapter.apply();
+    adapter.apply();
+    const retained = logo === title.querySelector('img');
+    testHass.themes.darkMode = true;
+    adapter.apply();
+    const updated = logo === title.querySelector('img') &&
+      logo.getAttribute('src').endsWith('/dark_logo.png');
+    adapter.set({active:false});
+    return {retained, updated, restored:title.textContent};
+  }, original);
+  expect(result).toEqual({retained:true, updated:true, restored:'Home Assistant'});
+});

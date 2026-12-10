@@ -34,6 +34,9 @@ class BrandingManager:
         self.store = Store(hass, 1, DOMAIN)
         self.lock = asyncio.Lock()
         self.active = False
+        self.startup_ready = asyncio.Event()
+        self.startup_ready.set()
+        self.inline_logos: tuple[str, str] | None = None
         self.revision = uuid.uuid4().hex
         self.bundle = {
             "format": "ado-smart-branding",
@@ -162,9 +165,25 @@ def ws_subscribe(hass, connection, msg):
     connection.send_event(msg["id"], manager.public())
 
 
+def _load_inline_logos() -> tuple[str, str]:
+    """Read the bundled marks once, for painting before the first image request."""
+    directory = Path(__file__).parent / "brand"
+    light, dark = (
+        "data:image/png;base64," + base64.b64encode((directory / name).read_bytes()).decode("ascii")
+        for name in ("logo.png", "dark_logo.png")
+    )
+    return light, dark
+
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     manager = BrandingManager(hass)
     hass.data[DOMAIN] = manager
+    if any(entry.disabled_by is None for entry in hass.config_entries.async_entries(DOMAIN)):
+        manager.startup_ready.clear()
+    try:
+        manager.inline_logos = await hass.async_add_executor_job(_load_inline_logos)
+    except OSError:
+        _LOGGER.warning("Bundled logos could not be loaded inline", exc_info=True)
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(f"{BASE}/{directory}", str(Path(__file__).parent / directory), False)
@@ -184,24 +203,28 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     manager = hass.data[DOMAIN]
-    stored = await manager.store.async_load()
-    if stored is not None:
-        manager.bundle = await hass.async_add_executor_job(clean_bundle, stored)
-    await panel_custom.async_register_panel(
-        hass,
-        frontend_url_path=PANEL,
-        webcomponent_name="ado-branding-panel",
-        sidebar_title="ADO Smart Branding",
-        sidebar_icon="mdi:palette-outline",
-        module_url=MODULE,
-        require_admin=True,
-        config_panel_domain=DOMAIN,
-    )
-    manager.active = True
-    manager.revision = uuid.uuid4().hex
-    frontend.add_extra_js_url(hass, MODULE)
-    manager.notify()
-    return True
+    manager.startup_ready.clear()
+    try:
+        stored = await manager.store.async_load()
+        if stored is not None:
+            manager.bundle = await hass.async_add_executor_job(clean_bundle, stored)
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=PANEL,
+            webcomponent_name="ado-branding-panel",
+            sidebar_title="ADO Smart Branding",
+            sidebar_icon="mdi:palette-outline",
+            module_url=MODULE,
+            require_admin=True,
+            config_panel_domain=DOMAIN,
+        )
+        manager.active = True
+        manager.revision = uuid.uuid4().hex
+        frontend.add_extra_js_url(hass, MODULE)
+        manager.notify()
+        return True
+    finally:
+        manager.startup_ready.set()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

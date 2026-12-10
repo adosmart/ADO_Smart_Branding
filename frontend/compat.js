@@ -5,7 +5,7 @@
 export class BrandingAdapter {
   constructor(doc = document) {
     this.doc = doc;
-    this.edits = new Map();
+    this.sidebars = new Map();
     this.attributes = new Map();
     this.inserted = new Set();
     this.state = { active: false };
@@ -15,22 +15,6 @@ export class BrandingAdapter {
     this.titleObserver.observe(doc.head, { childList: true, subtree: true, characterData: true });
   }
   set(state) { this.state = state; this.receivedState = true; this.apply(); }
-  // Preserve Lit's marker comments: only modify text nodes, never innerHTML.
-  text(element, value) {
-    if (!element || !value) return;
-    let node = [...element.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
-    if (!node) return;
-    this.property(node, 'textContent', value);
-  }
-  property(node, key, value) {
-    let saved = this.edits.get(node);
-    if (!saved) { saved = new Map(); this.edits.set(node, saved); }
-    const prev = saved.get(key);
-    // HA may rerender or change language: preserve its latest original value.
-    if (!prev || node[key] !== prev.applied) saved.set(key, { original: node[key], applied: value });
-    else prev.applied = value;
-    if (node[key] !== value) node[key] = value;
-  }
   attribute(node, key, value) {
     let saved = this.attributes.get(node);
     if (!saved) { saved = new Map(); this.attributes.set(node, saved); }
@@ -50,10 +34,6 @@ export class BrandingAdapter {
       }
       this.attributes.delete(node);
     }
-    for (const [node, props] of this.edits) {
-      for (const [key, val] of props) if (node[key] === val.applied) node[key] = val.original;
-    }
-    this.edits.clear();
     for (const node of this.inserted) {
       if (preserve(node)) continue;
       node.remove();
@@ -84,6 +64,70 @@ export class BrandingAdapter {
     }
     return result;
   }
+  restoreSidebar(title, entry) {
+    if (entry.name.textContent === '') entry.name.textContent = entry.originalName;
+    entry.label.remove();
+    entry.image?.remove();
+    entry.style.remove();
+    this.sidebars.delete(title);
+  }
+  updateSidebars(source, brandName, size, fallback) {
+    const titles = new Map();
+    if (source || brandName) {
+      for (const root of this.roots()) {
+        if (root.host?.localName !== 'ha-sidebar') continue;
+        const title = root.querySelector('.title');
+        if (title) titles.set(title, root);
+      }
+    }
+    for (const [title, entry] of this.sidebars) {
+      if (!titles.has(title) || entry.name.parentNode !== title) this.restoreSidebar(title, entry);
+    }
+    for (const [title, root] of titles) {
+      let entry = this.sidebars.get(title);
+      if (!entry) {
+        // Preserve Lit's text node and comments so HA can render and restore it.
+        const name = [...title.childNodes].find(node => node.nodeType === 3 && node.textContent.trim());
+        if (!name) continue;
+        const label = this.doc.createElement('span');
+        label.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.85em';
+        const style = this.doc.createElement('style');
+        style.textContent = '.menu .title{display:flex;align-items:center;gap:8px;overflow:hidden;box-sizing:border-box;padding-inline-end:12px}.menu>ha-icon-button{flex-shrink:0}';
+        entry = {name, label, style, originalName: name.textContent};
+        this.sidebars.set(title, entry);
+      }
+      if (entry.name.textContent !== '') {
+        entry.originalName = entry.name.textContent;
+        entry.name.textContent = '';
+      }
+      if (entry.style.parentNode !== root) root.append(entry.style);
+      if (entry.label.parentNode !== title) title.append(entry.label);
+      if (entry.label.textContent !== brandName) entry.label.textContent = brandName;
+      entry.label.title = brandName;
+      if (!source) {
+        entry.image?.remove();
+        entry.image = undefined;
+        continue;
+      }
+      if (!entry.image) {
+        entry.image = this.doc.createElement('img');
+        entry.image.alt = 'ADO';
+        entry.image.dataset.adoLogo = '';
+      }
+      const image = entry.image;
+      if (entry.source !== source || entry.fallback !== fallback || !image.hasAttribute('src')) {
+        entry.source = source;
+        entry.fallback = fallback;
+        image.onerror = () => {
+          if (fallback && image.getAttribute('src') !== fallback) image.src = fallback;
+        };
+        if (image.getAttribute('src') !== source) image.src = source;
+      }
+      const imageStyle = `max-width:96px;height:${size || 28}px;object-fit:contain;flex:none`;
+      if (image.getAttribute('style') !== imageStyle) image.setAttribute('style', imageStyle);
+      if (image.parentNode !== title) title.prepend(image);
+    }
+  }
   add(node) { this.inserted.add(node); return node; }
   apply() {
     try {
@@ -104,7 +148,10 @@ export class BrandingAdapter {
           link.type = 'image/x-icon';
         }
       }
-      if (!this.state.active) return;
+      if (!active) {
+        this.updateSidebars('', '', null, '');
+        return;
+      }
       if (favicon) {
         for (const link of this.doc.head.querySelectorAll('link[rel~="icon"]')) {
           this.attribute(link, 'href', favicon);
@@ -118,37 +165,12 @@ export class BrandingAdapter {
           this.doc.head.append(link);
         }
       }
-      for (const root of this.roots()) {
-        const sidebar = root.host?.localName === 'ha-sidebar';
-        if (sidebar) {
-          const title = root.querySelector('.title');
-          const src = !s.brand_name && ((dark && a.dark_logo) || a.logo || a.dark_logo || (!stock && brand + 'logo.png'));
-          const name = title && [...title.childNodes].find(node => node.nodeType === 3 && node.textContent.trim());
-          if (name && (src || s.brand_name)) {
-            const label = this.add(this.doc.createElement('span'));
-            label.textContent = s.brand_name || '';
-            label.title = label.textContent;
-            label.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.85em';
-            this.property(name, 'textContent', '');
-            title.append(label);
-            const style = this.add(this.doc.createElement('style'));
-            style.textContent = '.menu .title{display:flex;align-items:center;gap:8px;overflow:hidden;box-sizing:border-box;padding-inline-end:12px}.menu>ha-icon-button{flex-shrink:0}';
-            root.append(style);
-            if (src) {
-              const img = this.add(this.doc.createElement('img'));
-              img.src = src; img.alt = 'ADO'; img.dataset.adoLogo = '';
-              img.style.cssText = `max-width:96px;height:${s.logo_size || 28}px;object-fit:contain;flex:none`;
-              title.prepend(img);
-            }
-          }
-        }
-      }
-      // Discard detached nodes to avoid retaining old navigation views.
-      for (const node of this.edits.keys()) {
-        if (node instanceof Node && !node.isConnected) this.edits.delete(node);
-      }
+      const fallback = !stock && brand + 'logo.png';
+      const src = !s.brand_name && ((dark && a.dark_logo) || a.logo || a.dark_logo || fallback);
+      this.updateSidebars(src, s.brand_name || '', s.logo_size, fallback);
     } catch (err) {
       this.restore();
+      this.updateSidebars('', '', null, '');
       console.warn('ADO Smart Branding: display adapter skipped', err);
     }
   }

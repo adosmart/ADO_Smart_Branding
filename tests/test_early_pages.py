@@ -102,3 +102,17 @@ def test_login_title_uses_brand_named_title_or_stock_before_javascript():
     rendered = decorate(body, "login", {"settings": custom, "assets": {}})
     assert "<title>Client &amp; &lt;Home&gt;</title>" in rendered
     assert "<script" not in rendered
+
+
+def test_bundled_loading_logo_needs_no_image_request():
+    from custom_components.ado_smart_branding import _load_inline_logos
+    from custom_components.ado_smart_branding.const import DEFAULTS
+
+    stock = "/static/images/home-assistant-logo-loading.svg"
+    launch = f'<head></head><div id="ha-launch-screen"><img class="ha-logo" src="{stock}"></div>'
+    light, dark = _load_inline_logos()
+    result = decorate(launch, "loading", {"settings": DEFAULTS, "assets": {}}, (light, dark))
+    assert stock not in result
+    assert f'src="{light}"' in result
+    assert f'srcset="{dark}"' in result
+    assert light != dark

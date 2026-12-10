@@ -1,5 +1,6 @@
 """Compatibility bridge for the two stock HTML documents served before login."""
 
+import asyncio
 import json
 import logging
 import re
@@ -13,7 +14,9 @@ from .const import BASE, VERSION
 _LOGGER = logging.getLogger(__name__)
 
 
-def decorate(body: str, page: str, config: dict) -> str:
+def decorate(
+    body: str, page: str, config: dict, inline_logos: tuple[str, str] | None = None
+) -> str:
     """Apply branding only to a recognized HA document."""
     marker = 'id="ha-launch-screen"' if page == "loading" else "<ha-authorize>"
     if marker not in body or "</head>" not in body:
@@ -52,9 +55,10 @@ def decorate(body: str, page: str, config: dict) -> str:
         width = 180 if page == "loading" else 144
 
         def replace_logo(match):
-            src = f"{BASE}/brand/logo.png" if logo == "ado" else escape(logo, quote=True)
+            light, dark = inline_logos or (f"{BASE}/brand/logo.png", f"{BASE}/brand/dark_logo.png")
+            src = light if logo == "ado" else escape(logo, quote=True)
             picture = (
-                f'<source media="(prefers-color-scheme: dark)" srcset="{BASE}/brand/dark_logo.png">'
+                f'<source media="(prefers-color-scheme: dark)" srcset="{dark}">'
                 if logo == "ado"
                 else ""
             )
@@ -112,6 +116,13 @@ def install(hass, manager) -> None:
 
 def _wrap(hass, manager, handler, page):
     async def wrapped(request):
+        if not manager.startup_ready.is_set() and not hass.config.safe_mode:
+            # Wait only during integration startup, with a bounded fail-open path.
+            try:
+                async with asyncio.timeout(2):
+                    await manager.startup_ready.wait()
+            except TimeoutError:
+                pass
         response = await handler(request)
         if not manager.active or hass.config.safe_mode or response.status != 200:
             return response
@@ -125,7 +136,11 @@ def _wrap(hass, manager, handler, page):
                 original = response.text
             else:
                 return response
-            if original and (updated := decorate(original, page, manager.public())) != original:
+            if (
+                original
+                and (updated := decorate(original, page, manager.public(), manager.inline_logos))
+                != original
+            ):
                 headers = response.headers.copy()
                 for key in (
                     "Content-Length",
@@ -136,7 +151,9 @@ def _wrap(hass, manager, handler, page):
                 ):
                     headers.pop(key, None)
                 headers["Cache-Control"] = "no-store"
-                return web.Response(text=updated, content_type="text/html", headers=headers)
+                branded = web.Response(text=updated, content_type="text/html", headers=headers)
+                branded.enable_compression()
+                return branded
         except Exception:
             _LOGGER.warning("Could not apply %s branding; using stock HTML", page, exc_info=True)
         return response

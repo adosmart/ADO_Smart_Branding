@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 — 2026-12-10
+
+- 將內建 ADO 載入標誌直接放進初始 HTML，減少冷啟動與刷新時的標誌閃爍。
+- 保留側邊欄現有的標誌節點，避免定期同步時重建圖片。
 ## 1.0.5 — 2026-12-09
 
 - Apply the configured browser tab title to the login page before sign-in.
