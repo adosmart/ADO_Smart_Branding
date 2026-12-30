@@ -39,8 +39,8 @@ export class BrandingPanel extends HTMLElement {
   disconnectedCallback() { this.media.removeEventListener('change', this.onTheme); }
   appearance() {
     const mode = this.prefs.theme;
-    const dark = mode === 'dark' || (mode === 'system' && this.media.matches);
-    this.dark = Boolean(dark);
+    const dark = mode === 'dark' || (mode === 'system' && (this.hass?.themes?.darkMode ?? this.media.matches));
+    this.dark = Boolean(dark); this.toggleAttribute('data-dark', this.dark);
     // Inherit the active HA palette when its mode matches. Use HA's default
     // surface and text colors when previewing the opposite appearance.
     const palette = dark === this.hass?.themes?.darkMode ? {} : dark ? {
